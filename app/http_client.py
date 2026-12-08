@@ -26,6 +26,7 @@ from app.config import HTTP_CLIENT_HTTP2
 from app.config import HTTP_CLIENT_MAX_CONNECTIONS
 from app.config import HTTP_CLIENT_MAX_KEEPALIVE_CONNECTIONS
 from app.config import HTTP_CLIENT_POOLING
+from app.utils.url import check_url_async
 
 # With pooling disabled, no connection is held open past the response that used
 # it, which is the one-connection-per-request behaviour from before these
@@ -54,14 +55,26 @@ _proxy_clients: (
 ) = weakref.WeakKeyDictionary()
 
 
+async def _check_request_url(request: httpx.Request) -> None:
+    """Request hook: httpx runs it before the first request *and* before every
+    redirect hop, so a `Location:` pointing at an internal address is refused
+    (`InvalidURLError`) even for callers using ``follow_redirects=True``."""
+    await check_url_async(str(request.url))
+
+
 def get_client() -> httpx.AsyncClient:
     """Shared client for AP fetch/post, webfinger, OG/microformats scraping,
-    and webmentions. Per-call kwargs (``follow_redirects``, ``auth``,
-    ``timeout``) are left to the caller, unchanged from before."""
+    and webmentions. Every request and every redirect hop is checked against
+    the SSRF guard (``check_url``). Per-call kwargs (``follow_redirects``,
+    ``auth``, ``timeout``) are left to the caller."""
     loop = asyncio.get_running_loop()
     client = _clients.get(loop)
     if client is None or client.is_closed:
-        client = httpx.AsyncClient(limits=_LIMITS, http2=_HTTP2)
+        client = httpx.AsyncClient(
+            limits=_LIMITS,
+            http2=_HTTP2,
+            event_hooks={"request": [_check_request_url]},
+        )
         _clients[loop] = client
     return client
 

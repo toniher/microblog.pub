@@ -2,10 +2,13 @@ import importlib
 from typing import Any
 from typing import Iterator
 
+import httpx
 import pytest
+from respx import MockRouter
 
 from app import config
 from app import http_client
+from app.utils import url as url_utils
 
 
 @pytest.fixture
@@ -60,6 +63,61 @@ def test_http_client__limits_are_configurable(reloaded_http_client: Any) -> None
 
     assert mod._LIMITS.max_connections == 5
     assert mod._LIMITS.max_keepalive_connections == 2
+
+
+@pytest.fixture
+def ssrf_guard_on(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    # tests.toml runs in debug mode, which disables the SSRF guard
+    monkeypatch.setattr(url_utils, "DEBUG", False)
+    monkeypatch.setattr(
+        url_utils,
+        "_getaddrinfo",
+        lambda host, port: (
+            "127.0.0.1" if host == "internal.example" else "93.184.216.34"
+        ),
+    )
+    url_utils.check_url.cache_clear()
+    yield
+    url_utils.check_url.cache_clear()
+
+
+@pytest.mark.asyncio
+async def test_http_client__redirect_to_internal_address_is_refused(
+    ssrf_guard_on: None, respx_mock: MockRouter
+) -> None:
+    respx_mock.get("https://public.example/x").mock(
+        return_value=httpx.Response(
+            302, headers={"Location": "http://internal.example/secret"}
+        )
+    )
+    internal = respx_mock.get("http://internal.example/secret").mock(
+        return_value=httpx.Response(200)
+    )
+
+    with pytest.raises(url_utils.InvalidURLError):
+        await http_client.get_client().get(
+            "https://public.example/x", follow_redirects=True
+        )
+
+    assert not internal.called
+
+
+@pytest.mark.asyncio
+async def test_http_client__redirect_to_public_address_is_followed(
+    ssrf_guard_on: None, respx_mock: MockRouter
+) -> None:
+    respx_mock.get("https://public.example/x").mock(
+        return_value=httpx.Response(
+            302, headers={"Location": "https://other.example/y"}
+        )
+    )
+    respx_mock.get("https://other.example/y").mock(return_value=httpx.Response(200))
+
+    resp = await http_client.get_client().get(
+        "https://public.example/x", follow_redirects=True
+    )
+
+    assert resp.status_code == 200
 
 
 @pytest.mark.asyncio

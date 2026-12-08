@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for working in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
 
@@ -61,7 +61,13 @@ templates, Alembic migrations, background workers for federation traffic.
     `ids.py` (timestamp-prefixed numeric ids so Mastodon's id-ordering contract
     holds across the merged inbox/outbox), `pagination.py` (`Link` header +
     `max_id`/`since_id`/`min_id`), `http.py` (JSON-vs-form request sniffing),
-    `scopes.py`, `errors.py`
+    `scopes.py`, `errors.py`, `timelines.py` (timeline queries shared by REST +
+    streaming), `notification_groups.py` (v2 grouped notifications),
+    `streaming.py` (WebSocket `/api/v1/streaming`, fed by an in-process poll task —
+    relies on uvicorn running as a single process, no `--workers`)
+  - `push_notifications.py` (Web Push delivery worker, third background process) +
+    `webpush.py` (pure VAPID/aes128gcm protocol code, no DB imports)
+  - `scheduled_statuses.py` — `scheduled_at` status writes
 - `activitypub/` — the AP domain library (being **modularized** out of `app/`, see below)
   - `activitypub.py` — AP constants, `RawObject`, `ME` actor object, `fetch()`/collection parsing
   - `actor.py`, `ap_object.py` — actor + object models (pydantic v2 + SQLAlchemy)
@@ -74,12 +80,12 @@ templates, Alembic migrations, background workers for federation traffic.
 - `tests/` — app/integration tests; `tests/conftest.py` provides the DB + TestClient
   fixtures; `tests/mastodon/` covers the Mastodon client API surface
 - `data/` — runtime state (gitignored); `tests.toml` is the test config
-- `templates/`, `static/`, `scss/` — server-rendered UI assets
+- `app/templates/`, `app/static/`, `app/scss/` — server-rendered UI assets
 - `tasks.py` — `invoke` task runner (lint, tests, migrations, scss, i18n, workers…)
 
 ### Conventions
 
-- Python **3.12** (min `^3.11`), Poetry for deps, **in-project `.venv/`**
+- Python `^3.11`; CI tests 3.11–3.14, Docker uses 3.14 — keep the local `.venv` on 3.14. Poetry for deps, **in-project `.venv/`**
   (`poetry.toml`), `package-mode = false`.
 - Lint stack = `black` (26.x), `isort --sl`, `flake8` (max line 120, ignore E203),
   `mypy` (with the `pydantic.mypy` plugin; SQLAlchemy types come from `Mapped[]` annotations).
@@ -106,6 +112,8 @@ Run tools from the venv (or `poetry run …`, which does the same by activating 
 # tests (needs the venv on PATH so `pytest` resolves inside invoke)
 MICROBLOGPUB_CONFIG_FILE=tests.toml .venv/bin/python -m pytest -q
 poetry run inv tests            # equivalent, as CI runs it
+MICROBLOGPUB_CONFIG_FILE=tests.toml .venv/bin/python -m pytest -q tests/test_main.py::test_name  # single test
+poetry run inv tests -k <expr>  # filter by keyword
 
 # lint / autoformat
 poetry run inv lint             # black --check, isort --check, flake8, mypy
@@ -119,6 +127,7 @@ poetry run inv migrate-db
 poetry run inv uvicorn                        # web server
 poetry run inv process-incoming-activities    # inbox worker
 poetry run inv process-outgoing-activities    # outbox worker
+poetry run inv process-push-notifications     # Web Push worker
 poetry run inv compile-scss
 
 # translations (i18n) — see "Translations / i18n" in docs/developer_guide.md
@@ -136,6 +145,9 @@ Testing notes:
 - Test suite runs against an in-memory SQLite DB; ~830 tests, ~5-6 minutes.
 - pytest-timeout is not installed, so `--timeout` errors out; run the full
   suite in the background instead of waiting on it.
+- `tests/conftest.py` autouse fixtures block network I/O during DB writes and
+  serve JSON-LD `@context`s offline from `tests/jsonld_contexts/` (see
+  `tests/utils.py`); a test hitting the network usually means a missing stub.
 
 ### Local development setup
 
