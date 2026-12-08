@@ -338,6 +338,11 @@ app.add_middleware(
         "X-RateLimit-Reset",
     ],
 )
+if "*" in config.CONFIG.trusted_hosts:
+    logger.warning(
+        'trusted_hosts contains "*": X-Forwarded-For can be spoofed by clients, '
+        "which bypasses the login throttle. List your reverse proxy's address instead."
+    )
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=config.CONFIG.trusted_hosts)  # type: ignore
 
 app.add_exception_handler(MastodonError, mastodon_error_handler)  # type: ignore

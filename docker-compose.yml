@@ -18,7 +18,10 @@ services:
       # (e.g. after `docker volume rm microblogpub_static`).
       - static:/app/app/static
     ports:
-      - "8000:8000"
+      # Loopback only: the reverse proxy on the host reaches the app here. Don't
+      # publish on 0.0.0.0, Docker's firewall rules bypass ufw/firewalld and
+      # would expose plain HTTP without the proxy.
+      - "127.0.0.1:8000:8000"
 
 volumes:
   static:

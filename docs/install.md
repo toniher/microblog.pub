@@ -30,10 +30,24 @@ make config
 Update `data/profile.toml` and add this line in order to process headers from the reverse proxy:
 
 ```toml
-trusted_hosts = ["*"]
+trusted_hosts = ["172.16.0.0/12", "192.168.0.0/16", "10.0.0.0/8"]
 ```
 
-Start the app with Docker Compose. It listens on port 8000 by default;
+These are Docker's private ranges, so the proxy's address is trusted whichever network
+it connects from. This is safe because `docker-compose.yml` binds the port to
+`127.0.0.1` only. To narrow it, list just the bridge gateway, which is the address the
+host's proxy shows up as:
+
+```bash
+docker network inspect microblogpub_default -f '{{(index .IPAM.Config 0).Gateway}}'
+```
+
+**Don't use `trusted_hosts = ["*"]`.** The app then trusts the leftmost
+`X-Forwarded-For` value, which the client controls even behind nginx, so the login
+throttle can be bypassed by rotating that header. If the reverse proxy runs on another
+host, change the bind address in `docker-compose.yml` and list that proxy's IP instead.
+
+Start the app with Docker Compose. It listens on `127.0.0.1:8000` by default;
 you can change the port in the `docker-compose.yml` file.
 
 ```bash

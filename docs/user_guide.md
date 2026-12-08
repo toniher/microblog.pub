@@ -824,7 +824,9 @@ state to back up with the rest of `data/`.
 After 5 failed password attempts from one IP address, or 50 failed attempts in total,
 within 15 minutes, `/admin/login` answers `429 Too Many Requests` until the window
 expires, without checking the password. Behind a reverse proxy, make sure the proxy's
-address is listed in `trusted_hosts` so the real client IP is used.
+address is listed in `trusted_hosts` so the real client IP is used. Never use
+`trusted_hosts = ["*"]`: the client can then pick its own IP through `X-Forwarded-For`
+and bypass the per-IP limit.
 
 ### Admin pages
 
