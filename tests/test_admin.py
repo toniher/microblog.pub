@@ -21,6 +21,7 @@ from app import config
 from app import models
 from app.config import generate_csrf_token
 from app.main import app
+from app.templates import is_current_user_admin
 from app.utils.datetime import now
 from tests.utils import generate_admin_session_cookies
 from tests.utils import setup_outbox_note
@@ -1702,3 +1703,53 @@ def test_login__redirect_is_local_only(
     assert response.status_code == 302
     assert response.headers["location"].endswith(expected)
     assert "evil.example" not in response.headers["location"]
+
+
+def test_logout__invalidates_every_existing_session(client: TestClient) -> None:
+    stolen = generate_admin_session_cookies()
+    assert (
+        client.get("/admin/new", cookies=stolen, follow_redirects=False).status_code
+        == 200
+    )
+
+    client.get("/admin/logout", cookies=stolen, follow_redirects=False)
+
+    # The cookie captured before logout is dead, on any device.
+    response = client.get("/admin/new", cookies=stolen, follow_redirects=False)
+    assert response.status_code == 302
+    assert "/admin/login" in response.headers["location"]
+    # ... and so is the public "am I the admin" check.
+    assert not is_current_user_admin(_fake_request(stolen))
+
+
+def test_session_without_generation_is_rejected(client: TestClient) -> None:
+    legacy = {"session": config.session_serializer.dumps({"is_logged_in": True})}
+
+    response = client.get("/admin/new", cookies=legacy, follow_redirects=False)
+
+    assert response.status_code == 302
+
+
+def test_login_after_logout_gets_a_working_session(
+    client: TestClient, login_throttle_reset: None
+) -> None:
+    client.get(
+        "/admin/logout",
+        cookies=generate_admin_session_cookies(),
+        follow_redirects=False,
+    )
+
+    response = _login(client, "toto")
+    assert response.status_code == 302
+    session = response.cookies["session"]
+
+    assert client.get("/admin/new", cookies={"session": session}).status_code == 200
+
+
+def _fake_request(cookies: dict[str, str]) -> Any:
+    class _Request:
+        pass
+
+    request = _Request()
+    request.cookies = cookies  # type: ignore[attr-defined]
+    return request

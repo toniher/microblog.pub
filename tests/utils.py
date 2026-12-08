@@ -23,6 +23,7 @@ from activitypub.incoming_activities import process_next_incoming_activity
 from activitypub.tests import factories
 from app import httpsig
 from app import models
+from app.config import get_session_generation
 from app.config import session_serializer
 from app.database import AsyncSession
 from app.database import async_engine
@@ -53,7 +54,11 @@ def mock_httpsig_checker(
 
 
 def generate_admin_session_cookies() -> dict[str, Any]:
-    return {"session": session_serializer.dumps({"is_logged_in": True})}
+    return {
+        "session": session_serializer.dumps(
+            {"is_logged_in": True, "gen": get_session_generation()}
+        )
+    }
 
 
 def setup_remote_actor(

@@ -13,11 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.config import generate_csrf_token
-from app.config import session_serializer
 from app.webpush import _raw_public_point
 from app.webpush import vapid_public_key_b64
-
-_LOGGED_IN_COOKIE = {"session": session_serializer.dumps({"is_logged_in": True})}
+from tests.utils import generate_admin_session_cookies
 
 
 def _extract_code(refresh_header: str) -> str:
@@ -63,7 +61,7 @@ def _authorize(
     return client.post(
         "/admin/indieauth",
         headers={"charset": "utf-8"},
-        cookies=_LOGGED_IN_COOKIE,
+        cookies=generate_admin_session_cookies(),
         data={
             "client_id": client_id,
             "scopes": scope,
@@ -156,7 +154,7 @@ async def test_oauth_authorize_alias_renders_consent_page(
         "/oauth/authorize"
         "?client_id=testclientid&redirect_uri=testuri"
         "&response_type=code&scope=read+write",
-        cookies=_LOGGED_IN_COOKIE,
+        cookies=generate_admin_session_cookies(),
     )
     assert response.status_code == 200
     assert "testclientid" in response.text

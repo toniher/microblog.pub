@@ -108,7 +108,7 @@ def is_current_user_admin(request: Request) -> bool:
         except Exception:
             logger.exception("Failed to validate session timeout")
         else:
-            is_admin = loaded_session.get("is_logged_in")
+            is_admin = config.is_admin_session(loaded_session)
 
     return is_admin
 

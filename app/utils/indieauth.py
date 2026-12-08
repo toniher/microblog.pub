@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from dataclasses import field
 from typing import Any
 from urllib.parse import urlparse
 
@@ -11,6 +12,9 @@ class IndieAuthClient:
     logo: str | None
     name: str
     url: str | None
+    # `<link rel="redirect_uri">` values on the client_id page, made absolute:
+    # the extra redirect URIs the client declares (IndieAuth spec).
+    redirect_uris: list[str] = field(default_factory=list)
 
 
 def _get_prop(props: dict[str, Any], name: str, default=None) -> Any:
@@ -34,6 +38,10 @@ async def get_client_id_data(url: str) -> IndieAuthClient | None:
     maybe_data_and_html = await microformats.fetch_and_parse(url)
     if maybe_data_and_html is not None:
         data: dict[str, Any] = maybe_data_and_html[0]
+        redirect_uris = [
+            make_abs(uri, url) or uri
+            for uri in data.get("rels", {}).get("redirect_uri", [])
+        ]
 
         for item in data["items"]:
             if "h-x-app" in item["type"] or "h-app" in item["type"]:
@@ -43,7 +51,12 @@ async def get_client_id_data(url: str) -> IndieAuthClient | None:
                     logo=make_abs(logo, url) if logo else None,
                     name=_get_prop(props, "name"),
                     url=_get_prop(props, "url", url),
+                    redirect_uris=redirect_uris,
                 )
+
+        return IndieAuthClient(
+            logo=None, name=url, url=url, redirect_uris=redirect_uris
+        )
 
     return IndieAuthClient(
         logo=None,

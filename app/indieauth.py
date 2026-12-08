@@ -6,6 +6,10 @@ from dataclasses import dataclass
 from datetime import timedelta
 from datetime import timezone
 from typing import Any
+from urllib.parse import parse_qsl
+from urllib.parse import urlencode
+from urllib.parse import urlsplit
+from urllib.parse import urlunsplit
 
 from fastapi import APIRouter
 from fastapi import Depends
@@ -131,6 +135,15 @@ async def indieauth_authorization_endpoint(
     else:
         client = await indieauth.get_client_id_data(client_id)  # type: ignore
 
+    # Fail here rather than after the admin has approved a request that
+    # would be refused anyway.
+    await _validate_redirect_uri(
+        db_session,
+        client_id or "",
+        redirect_uri or "",
+        client=None if registered_client else client,  # type: ignore
+    )
+
     return await templates.render_template(
         db_session,
         request,
@@ -149,29 +162,64 @@ async def indieauth_authorization_endpoint(
     )
 
 
+def _origin(url: str) -> tuple[str, str | None, int | None]:
+    parts = urlsplit(url)
+    default_port = {"http": 80, "https": 443}.get(parts.scheme)
+    return (parts.scheme, parts.hostname, parts.port or default_port)
+
+
 async def _validate_redirect_uri(
-    db_session: AsyncSession, client_id: str, redirect_uri: str
+    db_session: AsyncSession,
+    client_id: str,
+    redirect_uri: str,
+    client: indieauth.IndieAuthClient | None = None,
 ) -> None:
-    """If `client_id` is a dynamically-registered `OAuthClient` (via
-    `/oauth/register` or the Mastodon `/api/v1/apps`), `redirect_uri` must be
-    one it registered. Plain IndieAuth clients (client_id is a profile URL,
-    no `OAuthClient` row) are unaffected — this only tightens the flow
-    registered/Mastodon clients actually use.
+    """Refuse a `redirect_uri` the client isn't entitled to, since the
+    authorization code is sent there once the admin approves.
+
+    A dynamically-registered `OAuthClient` (via `/oauth/register` or the
+    Mastodon `/api/v1/apps`) must use one of the URIs it registered. A plain
+    IndieAuth client (`client_id` is a URL) must use an http(s) URI on its own
+    origin, or one its `client_id` page declares with
+    `<link rel="redirect_uri">`. `client` is the already-fetched `client_id`
+    page data, if the caller has it.
     """
     registered_client = (
         await db_session.scalars(
             select(models.OAuthClient).where(models.OAuthClient.client_id == client_id)
         )
     ).one_or_none()
-    if not registered_client:
+    if registered_client:
+        allowed_redirect_uris = set(registered_client.redirect_uris or [])
+        if (
+            redirect_uri not in allowed_redirect_uris
+            and redirect_uri != "urn:ietf:wg:oauth:2.0:oob"
+        ):
+            raise HTTPException(status_code=400, detail="redirect_uri_mismatch")
         return
 
-    allowed_redirect_uris = set(registered_client.redirect_uris or [])
-    if (
-        redirect_uri not in allowed_redirect_uris
-        and redirect_uri != "urn:ietf:wg:oauth:2.0:oob"
-    ):
+    parts = urlsplit(redirect_uri)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
         raise HTTPException(status_code=400, detail="redirect_uri_mismatch")
+
+    if _origin(redirect_uri) == _origin(client_id):
+        return
+
+    if client is None:
+        try:
+            client = await indieauth.get_client_id_data(client_id)
+        except Exception:
+            logger.exception(f"failed to fetch {client_id=}")
+    if client is None or redirect_uri not in client.redirect_uris:
+        raise HTTPException(status_code=400, detail="redirect_uri_mismatch")
+
+
+def _callback_url(redirect_uri: str, **params: str) -> str:
+    """`redirect_uri` plus `params`, URL-encoded and merged into any query it
+    already has (`state` is client-chosen, so it must not be spliced in raw)."""
+    parts = urlsplit(redirect_uri)
+    query = parse_qsl(parts.query, keep_blank_values=True) + list(params.items())
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 @router.post("/admin/indieauth")
@@ -217,7 +265,9 @@ async def indieauth_flow(
     await db_session.commit()
 
     return await redirect(
-        request, db_session, redirect_uri + f"?code={code}&state={state}&iss={iss}"
+        request,
+        db_session,
+        _callback_url(redirect_uri, code=code, state=str(state), iss=iss),
     )
 
 

@@ -94,7 +94,7 @@ async def user_session_or_redirect(
         logger.exception("Failed to validate admin session")
         raise _RedirectToLoginPage
 
-    if not loaded_session.get("is_logged_in"):
+    if not config.is_admin_session(loaded_session):
         logger.info(f"Admin session invalidated: {loaded_session}")
         raise _RedirectToLoginPage
 
@@ -2255,7 +2255,9 @@ async def login_validation(
     )
     resp.set_cookie(
         "session",
-        session_serializer.dumps({"is_logged_in": True}),  # type: ignore
+        session_serializer.dumps(  # type: ignore
+            {"is_logged_in": True, "gen": config.get_session_generation()}
+        ),
         max_age=SESSION_TIMEOUT,
         **_session_cookie_kwargs(),
     )
@@ -2267,6 +2269,8 @@ async def login_validation(
 async def logout(
     request: Request,
 ) -> RedirectResponse:
+    # Invalidates every session cookie, on every device (a stolen one included).
+    config.bump_session_generation()
     resp = RedirectResponse(request.url_for("index"), status_code=302)
     resp.delete_cookie("session", **_session_cookie_kwargs())
     return resp

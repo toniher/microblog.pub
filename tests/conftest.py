@@ -32,6 +32,17 @@ def _no_network_while_writing() -> Generator:
 
 
 @pytest.fixture(autouse=True)
+def _isolated_session_generation(tmp_path, monkeypatch) -> Generator:
+    """Keep the admin session generation (bumped on logout) out of the repo's
+    `data/` and reset to 0 for every test."""
+    from app import config
+
+    monkeypatch.setattr(config, "SESSION_GENERATION_FILE", tmp_path / "gen.dat")
+    monkeypatch.setattr(config, "_session_generation", None)
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _offline_jsonld_contexts() -> Generator:
     from tests.utils import offline_jsonld_contexts
 
