@@ -731,7 +731,11 @@ msgstr "Funciona amb %(mbp)s i %(ap)s."
 msgid "Login"
 msgstr "Inici de sessió"
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr "Massa intents d'inici de sessió fallits. Torneu-ho a provar més tard."
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr "Contrasenya no vàlida."
 

@@ -732,7 +732,11 @@ msgstr "Propulsé par %(mbp)s et %(ap)s."
 msgid "Login"
 msgstr "Connexion"
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr "Trop de tentatives de connexion échouées. Veuillez réessayer plus tard."
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr "Mot de passe invalide."
 

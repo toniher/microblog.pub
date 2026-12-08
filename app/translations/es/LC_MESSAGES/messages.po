@@ -731,7 +731,11 @@ msgstr "Con la tecnología de %(mbp)s y %(ap)s."
 msgid "Login"
 msgstr "Iniciar sesión"
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr "Demasiados intentos fallidos de inicio de sesión. Inténtelo de nuevo más tarde."
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr "Contraseña no válida."
 

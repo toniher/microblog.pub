@@ -8,7 +8,9 @@
 <div class="centered">
     <div>
         <h1>{{ _("Login") }}</h1>
-        {% if error %}
+        {% if throttled %}
+            <p class="primary-color" id="password-error" role="alert">{{ _("Too many failed login attempts. Try again later.") }}</p>
+        {% elif error %}
             <p class="primary-color" id="password-error" role="alert">{{ _("Invalid password.") }}</p>
         {% endif %}
         <form class="form" action="{{ BASE_URL }}/admin/login" method="POST">

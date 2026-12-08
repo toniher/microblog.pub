@@ -734,7 +734,11 @@ msgstr "Susținut de %(mbp)s și %(ap)s."
 msgid "Login"
 msgstr "Autentificare"
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr "Prea multe încercări eșuate de autentificare. Încercați din nou mai târziu."
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr "Parolă invalidă."
 

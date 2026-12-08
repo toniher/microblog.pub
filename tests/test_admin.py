@@ -1,9 +1,11 @@
 import hashlib
 import io
 from datetime import timedelta
+from typing import Any
 from typing import Iterator
 from uuid import uuid4
 
+import pytest
 import respx
 import starlette
 from fastapi.testclient import TestClient
@@ -14,6 +16,7 @@ from activitypub import activitypub as ap
 from activitypub.actor import LOCAL_ACTOR
 from activitypub.ap_object import RemoteObject
 from activitypub.tests import factories
+from app import admin
 from app import config
 from app import models
 from app.config import generate_csrf_token
@@ -1574,3 +1577,128 @@ def test_admin_stream__legacy_cursor_still_works(
     assert before.status_code == at_tie.status_code == 200
     assert len(set(re.findall(r"tie-\d\d-note", before.text))) == 3
     assert not re.findall(r"tie-\d\d-note", at_tie.text)  # strictly before
+
+
+@pytest.fixture
+def login_throttle_reset() -> Iterator[None]:
+    admin._failed_logins_by_ip.clear()
+    admin._failed_logins_total.clear()
+    yield
+    admin._failed_logins_by_ip.clear()
+    admin._failed_logins_total.clear()
+
+
+def _login(client: TestClient, password: str, redirect: str = "") -> Any:
+    return client.post(
+        "/admin/login",
+        data={
+            "password": password,
+            "redirect": redirect,
+            "csrf_token": generate_csrf_token(),
+        },
+        follow_redirects=False,
+    )
+
+
+def _session_set_cookie(response: Any) -> str:
+    (header,) = [
+        h for h in response.headers.get_list("set-cookie") if h.startswith("session=")
+    ]
+    return header.lower()
+
+
+def test_login__sets_hardened_session_cookie(
+    client: TestClient, login_throttle_reset: None
+) -> None:
+    response = _login(client, "toto")
+
+    assert response.status_code == 302
+    cookie = _session_set_cookie(response)
+    assert "httponly" in cookie
+    assert "samesite=lax" in cookie
+    assert f"max-age={config.SESSION_TIMEOUT}" in cookie
+    # data/tests.toml has `https = false`
+    assert "secure" not in cookie
+
+
+def test_login__session_cookie_is_secure_on_https_instances(
+    client: TestClient, login_throttle_reset: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(config.CONFIG, "https", True)
+
+    assert "; secure" in _session_set_cookie(_login(client, "toto"))
+
+
+def test_logout__deletes_session_cookie(client: TestClient) -> None:
+    response = client.get(
+        "/admin/logout",
+        cookies=generate_admin_session_cookies(),
+        follow_redirects=False,
+    )
+
+    cookie = _session_set_cookie(response)
+    assert "max-age=0" in cookie
+    assert "httponly" in cookie
+
+
+def test_login__throttles_an_ip_after_repeated_failures(
+    client: TestClient, login_throttle_reset: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for _ in range(admin.MAX_FAILED_LOGINS_PER_IP):
+        assert _login(client, "wrong").status_code == 403
+
+    calls: list[str] = []
+
+    def _spy(pwd: str) -> bool:
+        calls.append(pwd)
+        return True
+
+    monkeypatch.setattr(admin, "verify_password", _spy)
+
+    # Even the right password is refused, and bcrypt never runs.
+    response = _login(client, "toto")
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == str(admin.LOGIN_LOCKOUT_SECONDS)
+    assert "Too many failed login attempts" in response.text
+    assert calls == []
+
+
+def test_login__success_resets_the_ip_counter(
+    client: TestClient, login_throttle_reset: None
+) -> None:
+    for _ in range(admin.MAX_FAILED_LOGINS_PER_IP - 1):
+        _login(client, "wrong")
+
+    assert _login(client, "toto").status_code == 302
+
+    assert _login(client, "wrong").status_code == 403  # not yet throttled
+
+
+def test_login__global_cap_throttles_distributed_guessing(
+    client: TestClient, login_throttle_reset: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(admin, "MAX_FAILED_LOGINS_TOTAL", 3)
+    for i in range(3):
+        admin._record_failed_login(f"203.0.113.{i}")
+
+    assert _login(client, "toto").status_code == 429
+
+
+@pytest.mark.parametrize(
+    "redirect,expected",
+    [
+        ("/admin/inbox", "/admin/inbox"),
+        ("https://evil.example/", "/admin/stream"),
+        ("//evil.example/", "/admin/stream"),
+        ("/\\evil.example/", "/admin/stream"),
+        ("javascript:alert(1)", "/admin/stream"),
+    ],
+)
+def test_login__redirect_is_local_only(
+    client: TestClient, login_throttle_reset: None, redirect: str, expected: str
+) -> None:
+    response = _login(client, "toto", redirect=redirect)
+
+    assert response.status_code == 302
+    assert response.headers["location"].endswith(expected)
+    assert "evil.example" not in response.headers["location"]
