@@ -123,7 +123,7 @@ def test_document_loader_refuses_private_addresses(
     # so local federation testing works. Turn it off to exercise the guard.
     monkeypatch.setattr(url_utils, "DEBUG", False)
     url_utils.check_url.cache_clear()
-    url_utils._getaddrinfo.cache_clear()
+    url_utils._resolve.cache_clear()
 
     with pytest.raises(url_utils.InvalidURLError):
         ldsig._loader("http://127.0.0.1:8080/evil-context", {"headers": {}})
@@ -167,3 +167,25 @@ async def test_jsonld_contexts_are_served_offline(
     doc = deepcopy(_SAMPLE_CREATE)
     ldsig.generate_signature(doc, k)
     assert (await ldsig.verify_signature(async_db_session, doc)) is True
+
+
+def test_document_loader_refuses_redirect_to_private_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`requests` follows redirects itself; the response hook must vet them."""
+    import requests
+
+    from app.utils import url as url_utils
+
+    monkeypatch.setattr(url_utils, "DEBUG", False)
+    url_utils.check_url.cache_clear()
+
+    resp = requests.Response()
+    resp.status_code = 302
+    resp.url = "https://93.184.216.34/ctx"
+    resp.headers["Location"] = "http://169.254.169.254/latest/meta-data"
+
+    with pytest.raises(url_utils.InvalidURLError):
+        ldsig._refuse_unsafe_redirect(resp)
+
+    url_utils.check_url.cache_clear()

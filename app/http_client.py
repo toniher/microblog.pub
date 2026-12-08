@@ -19,14 +19,19 @@ none of those settings are present.
 
 import asyncio
 import weakref
+from collections.abc import Iterable
+from typing import Any
 
+import httpcore
 import httpx
+from httpcore._backends.base import SOCKET_OPTION
 
 from app.config import HTTP_CLIENT_HTTP2
 from app.config import HTTP_CLIENT_MAX_CONNECTIONS
 from app.config import HTTP_CLIENT_MAX_KEEPALIVE_CONNECTIONS
 from app.config import HTTP_CLIENT_POOLING
 from app.utils.url import check_url_async
+from app.utils.url import resolve_allowed
 
 # With pooling disabled, no connection is held open past the response that used
 # it, which is the one-connection-per-request behaviour from before these
@@ -55,6 +60,53 @@ _proxy_clients: (
 ) = weakref.WeakKeyDictionary()
 
 
+class _GuardedBackend(httpcore.AnyIOBackend):
+    """Connects to the addresses `resolve_allowed()` just validated instead of
+    letting the OS resolve the hostname again. The URL hook below runs before
+    the connection exists, so on its own a name that flips from a public to an
+    internal address in between (DNS rebinding), or that returns both, would
+    get through. TLS still verifies the certificate against the hostname:
+    httpcore passes it to `start_tls` separately from the address."""
+
+    async def connect_tcp(  # type: ignore[override]
+        self,
+        host: str,
+        port: int,
+        timeout: float | None = None,
+        local_address: str | None = None,
+        socket_options: Iterable[SOCKET_OPTION] | None = None,
+    ) -> httpcore.AsyncNetworkStream:
+        last_exc: Exception | None = None
+        for ip in await resolve_allowed(host, port):
+            try:
+                return await super().connect_tcp(
+                    ip,
+                    port,
+                    timeout=timeout,
+                    local_address=local_address,
+                    socket_options=socket_options,
+                )
+            except httpcore.ConnectError as exc:
+                last_exc = exc
+        assert last_exc is not None
+        raise last_exc
+
+
+class _GuardedTransport(httpx.AsyncHTTPTransport):
+    """`AsyncHTTPTransport` whose connection pool uses `_GuardedBackend`
+    (httpx has no public hook for it). Passing an explicit transport also means
+    httpx no longer mounts `HTTP(S)_PROXY` environment proxies for these
+    clients: a proxy would resolve the target itself, bypassing the address
+    check."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        pool = self._pool
+        # Fail loudly, not open, if a httpcore/httpx upgrade changes this.
+        assert isinstance(pool, httpcore.AsyncConnectionPool)
+        pool._network_backend = _GuardedBackend()
+
+
 async def _check_request_url(request: httpx.Request) -> None:
     """Request hook: httpx runs it before the first request *and* before every
     redirect hop, so a `Location:` pointing at an internal address is refused
@@ -71,8 +123,10 @@ def get_client() -> httpx.AsyncClient:
     client = _clients.get(loop)
     if client is None or client.is_closed:
         client = httpx.AsyncClient(
-            limits=_LIMITS,
-            http2=_HTTP2,
+            # `limits`/`http2` have to be set on the transport, not the client:
+            # httpx returns an explicitly-passed `transport` as-is and drops
+            # the client-level values on the floor.
+            transport=_GuardedTransport(limits=_LIMITS, http2=_HTTP2),
             event_hooks={"request": [_check_request_url]},
         )
         _clients[loop] = client
@@ -93,7 +147,7 @@ def get_proxy_client() -> httpx.AsyncClient:
             # `limits`/`http2` have to be set on the transport, not the client:
             # httpx returns an explicitly-passed `transport` as-is and drops
             # the client-level values on the floor.
-            transport=httpx.AsyncHTTPTransport(retries=1, limits=_LIMITS, http2=_HTTP2),
+            transport=_GuardedTransport(retries=1, limits=_LIMITS, http2=_HTTP2),
         )
         _proxy_clients[loop] = client
     return client

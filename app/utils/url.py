@@ -33,19 +33,61 @@ class InvalidURLError(Exception):
     pass
 
 
-@functools.lru_cache(maxsize=256)
-def _getaddrinfo(hostname: str, port: int) -> str:
+def is_ip_allowed(ip: str) -> bool:
+    """Only globally routable unicast addresses may be fetched. `is_global`
+    (unlike `is_private`) also rejects CGNAT (100.64.0.0/10), link-local,
+    loopback, reserved and unspecified ranges; IPv4-mapped IPv6 addresses are
+    judged as the IPv4 address they wrap."""
     try:
-        ip_address = str(ipaddress.ip_address(hostname))
+        addr = ipaddress.ip_address(ip)
     except ValueError:
-        try:
-            ip_address = str(socket.getaddrinfo(hostname, port)[0][4][0])
-            logger.debug(f"DNS lookup: {hostname} -> {ip_address}")
-        except socket.gaierror:
-            logger.exception(f"failed to lookup addr info for {hostname}")
-            raise
+        return False
+    if isinstance(addr, ipaddress.IPv6Address) and addr.ipv4_mapped:
+        addr = addr.ipv4_mapped
+    return addr.is_global and not addr.is_multicast
 
-    return ip_address
+
+@functools.lru_cache(maxsize=256)
+def _resolve(hostname: str, port: int) -> tuple[str, ...]:
+    """Every address `hostname` resolves to (not just the first one)."""
+    try:
+        return (str(ipaddress.ip_address(hostname)),)
+    except ValueError:
+        pass
+
+    try:
+        infos = socket.getaddrinfo(hostname, port, type=socket.SOCK_STREAM)
+    except socket.gaierror:
+        logger.exception(f"failed to lookup addr info for {hostname}")
+        raise
+
+    ips = tuple(dict.fromkeys(str(info[4][0]) for info in infos))
+    logger.debug(f"DNS lookup: {hostname} -> {ips}")
+    return ips
+
+
+async def resolve_allowed(host: str, port: int) -> list[str]:
+    """Resolve `host` right now (uncached) and return its addresses, raising
+    `InvalidURLError` if *any* of them is not allowed. The HTTP clients connect
+    to the returned addresses rather than letting the OS resolve the name a
+    second time, which closes the DNS-rebinding window between the URL check
+    and the connection."""
+    # XXX same debug-mode bypass as is_url_valid(), for local federation tests
+    if DEBUG:  # pragma: no cover
+        return [host]
+
+    try:
+        ips = [str(ipaddress.ip_address(host))]
+    except ValueError:
+        infos = await asyncio.get_running_loop().getaddrinfo(
+            host, port, type=socket.SOCK_STREAM
+        )
+        ips = list(dict.fromkeys(str(info[4][0]) for info in infos))
+
+    if not ips or not all(is_ip_allowed(ip) for ip in ips):
+        logger.info(f"rejecting connection to {host} -> {ips}")
+        raise InvalidURLError(f'"{host}" resolves to a disallowed address')
+    return ips
 
 
 def is_url_valid(url: str) -> bool:
@@ -70,13 +112,13 @@ def is_url_valid(url: str) -> bool:
         logger.warning(f"{url} is an onion service")
         return False
 
-    ip_address = _getaddrinfo(
+    ips = _resolve(
         parsed.hostname, parsed.port or (80 if parsed.scheme == "http" else 443)
     )
-    logger.debug(f"{ip_address=}")
+    logger.debug(f"{ips=}")
 
-    if ipaddress.ip_address(ip_address).is_private:
-        logger.info(f"rejecting private URL {url} -> {ip_address}")
+    if not ips or not all(is_ip_allowed(ip) for ip in ips):
+        logger.info(f"rejecting private URL {url} -> {ips}")
         return False
 
     return True
