@@ -77,3 +77,16 @@ def test_admin_route_falls_back_to_language_code_by_default(
     assert response.status_code == 200
     assert 'lang="en"' in response.text
     assert "Skip to content" in response.text
+
+
+@pytest.mark.parametrize(
+    "header,expected",
+    [
+        ("ca-ES-valencia", "ca@valencia"),
+        ("ca-valencia,ca;q=0.9", "ca@valencia"),
+        ("fr, ca-ES-valencia;q=0.5", "fr"),
+        ("ca", "ca"),
+    ],
+)
+def test_negotiate_valencian(header: str, expected: str) -> None:
+    assert app_i18n.negotiate_locale(header) == expected

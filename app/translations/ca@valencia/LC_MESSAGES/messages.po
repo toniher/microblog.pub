@@ -1,0 +1,1503 @@
+# Valencian translations for PROJECT.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the PROJECT project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: PROJECT VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-08 09:38+0100\n"
+"PO-Revision-Date: 2026-12-08 13:50+0000\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ca@valencia\n"
+"Language-Team: ca@valencia <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+"X-Generator: Minairó 1.18.0\n"
+
+#: app/admin.py:138
+msgid "Error: invalid URL alias"
+msgstr "Error: àlies d’URL no vàlid"
+
+#: app/admin.py:142
+msgid "Error: URL alias is too long"
+msgstr "Error: l’àlies d’URL és massa llarg"
+
+#: app/admin.py:162
+#, python-format
+msgid "Error: URL alias %(alias)s is already used"
+msgstr "Error: l’àlies d’URL %(alias)s ja s’està utilitzant"
+
+#: app/admin.py:1602
+msgid "Error: file is too large"
+msgstr "Error: el fitxer és massa gran"
+
+#: app/admin.py:1604 app/admin.py:1610
+msgid "files must be re-selected before trying again"
+msgstr "cal tornar a seleccionar els fitxers abans de tornar-ho a provar"
+
+#: app/admin.py:1608
+msgid "Error: unable to process upload"
+msgstr "Error: no s’ha pogut processar la pujada"
+
+#: app/admin.py:1613
+msgid "Error: Unable to process upload"
+msgstr "Error: no s’ha pogut processar la pujada"
+
+#: app/admin.py:1708 app/admin.py:1728 app/admin.py:1923
+msgid "Error: object must have a content"
+msgstr "Error: el contingut és obligatori"
+
+#: app/admin.py:1718 app/admin.py:1935
+msgid "Error: invalid language code"
+msgstr "Error: codi d’idioma no vàlid"
+
+#: app/admin.py:1731
+msgid "Error: an article must have a title"
+msgstr "Error: un article ha de tindre un títol"
+
+#: app/admin.py:1734
+msgid "Error: invalid visibility"
+msgstr "Error: visibilitat no vàlida"
+
+#: app/admin.py:1744
+msgid "Error: unable to find the object being replied to"
+msgstr "Error: no s’ha pogut trobar l’objecte al qual respons"
+
+#: app/admin.py:1757
+msgid "Error: a poll must have at least 2 answers"
+msgstr "Error: una enquesta ha de tindre com a mínim 2 respostes"
+
+#: app/admin.py:1763
+msgid "Error: invalid poll duration"
+msgstr "Error: durada de l’enquesta no vàlida"
+
+#: app/admin.py:1797
+msgid "Error: unable to create the post"
+msgstr "Error: no s’ha pogut crear la publicació"
+
+#: app/config.py:514
+msgid "please try again"
+msgstr "torneu-ho a provar"
+
+#: app/config.py:524
+#, python-format
+msgid "The security token has expired, %(please_try_again)s"
+msgstr "El testimoni de seguretat ha caducat, %(please_try_again)s"
+
+#: app/main.py:375
+msgid "Oops, nothing to see here"
+msgstr "Ui, encara no hi ha res a veure ací"
+
+#: app/main.py:376
+msgid "Oops, something went wrong"
+msgstr "Ui, alguna cosa ha fallat"
+
+#: app/push_notifications.py:95
+#, python-format
+msgid "%(name)s mentioned you"
+msgstr "%(name)s vos ha mencionat"
+
+#: app/push_notifications.py:97
+#, python-format
+msgid "%(name)s favourited your post"
+msgstr "A %(name)s li ha agradat una publicació vostra"
+
+#: app/push_notifications.py:99
+#, python-format
+msgid "%(name)s boosted your post"
+msgstr "%(name)s ha impulsat una publicació vostra"
+
+#: app/push_notifications.py:101
+#, python-format
+msgid "%(name)s started following you"
+msgstr "%(name)s ha començat a seguir-vos"
+
+#: app/push_notifications.py:103
+#, python-format
+msgid "%(name)s has requested to follow you"
+msgstr "%(name)s ha sol·licitat seguir-vos"
+
+#: app/templates/about.html:4 app/templates/about.html:7
+#, python-format
+msgid "About %(name)s"
+msgstr "Quant a %(name)s"
+
+#: app/templates/about.html:15
+msgid "About"
+msgstr "Quant a"
+
+#: app/templates/about.html:27
+msgid "Posts"
+msgstr "Publicacions"
+
+#: app/templates/about.html:31 app/templates/articles.html:10
+#: app/templates/header.html:56
+msgid "Articles"
+msgstr "Articles"
+
+#: app/templates/about.html:36 app/templates/followers.html:12
+#: app/templates/header.html:59
+msgid "Followers"
+msgstr "Seguidors"
+
+#: app/templates/about.html:42 app/templates/following.html:12
+#: app/templates/header.html:62
+msgid "Following"
+msgstr "Seguint"
+
+#: app/templates/about.html:50
+msgid "Fediverse handle"
+msgstr "Identificador del Fedivers"
+
+#: app/templates/about.html:51 app/templates/components/filters.html:22
+#: app/templates/header.html:11
+msgid "Follow"
+msgstr "Segueix"
+
+#: app/templates/about.html:55
+msgid "Contact"
+msgstr "Contacte"
+
+#: app/templates/about.html:64
+#, python-format
+msgid ""
+"This is a single-user instance running %(mbp)s, federating over %(ap)s. "
+"It has no other users, and does not accept sign-ups."
+msgstr ""
+"Esta és una instància d’un sol usuari que executa %(mbp)s, federant-se a "
+"través d’%(ap)s. No té altres usuaris ni accepta registres."
+
+#: app/templates/admin_blocks.html:6 app/templates/admin_blocks.html:11
+msgid "Blocked accounts"
+msgstr "Comptes bloquejats"
+
+#: app/templates/admin_blocks.html:25
+msgid "No blocked accounts."
+msgstr "Cap compte bloquejat."
+
+#: app/templates/admin_blocks.html:32
+msgid "Block activities"
+msgstr "Activitats de bloqueig"
+
+#: app/templates/admin_direct_messages.html:6
+#, python-format
+msgid "%(name)s - Direct messages"
+msgstr "%(name)s - Missatges directes"
+
+#: app/templates/admin_direct_messages.html:11
+msgid "Direct messages"
+msgstr "Missatges directes"
+
+#: app/templates/admin_direct_messages.html:17
+#, python-format
+msgid "With %(actors)s"
+msgstr "Amb %(actors)s"
+
+#: app/templates/admin_edit_history.html:4
+#, python-format
+msgid "%(name)s - Edit history"
+msgstr "%(name)s - Historial d’edició"
+
+#: app/templates/admin_edit_history.html:11
+msgid "Current version"
+msgstr "Versió actual"
+
+#: app/templates/admin_edit_history.html:15
+msgid "Unknown date"
+msgstr "Data desconeguda"
+
+#: app/templates/admin_edit_history.html:29
+msgid "Edit history"
+msgstr "Historial d’edició"
+
+#: app/templates/admin_edit_history.html:31
+msgid "Back to post"
+msgstr "Tornar a la publicació"
+
+#: app/templates/admin_edit_history.html:35
+msgid "This post has never been edited."
+msgstr "Esta publicació mai no s’ha editat."
+
+#: app/templates/admin_edit_history.html:41
+msgid "Select two different revisions to compare."
+msgstr "Selecciona dues revisions diferents per comparar-les."
+
+#: app/templates/admin_edit_history.html:46
+#, python-format
+msgid "Changes from %(old)s to %(new)s"
+msgstr "Canvis de %(old)s a %(new)s"
+
+#: app/templates/admin_edit_history.html:49
+msgid ""
+"One of these revisions has no saved Markdown source, so this diff is "
+"approximated from the rendered HTML."
+msgstr ""
+"Una d’estes revisions no té codi font Markdown guardat, per la qual cosa "
+"esta comparació s’aproxima a partir de l’HTML renderitzat."
+
+#: app/templates/admin_edit_history.html:53
+msgid ""
+"This post is too long to compare word by word, so changes are shown as "
+"larger blocks."
+msgstr ""
+"Esta publicació és massa llarga per comparar-la paraula per paraula, per la "
+"qual cosa els canvis es mostren en blocs més grans."
+
+#: app/templates/admin_edit_history.html:57
+#: app/templates/admin_edit_text.html:24 app/templates/admin_new.html:69
+msgid "Title"
+msgstr "Títol"
+
+#: app/templates/admin_edit_history.html:61
+#: app/templates/admin_edit_text.html:54 app/templates/admin_new.html:125
+msgid "Content warning"
+msgstr "Avís de contingut"
+
+#: app/templates/admin_edit_history.html:65
+msgid "Now marked as sensitive"
+msgstr "Ara marcada com a sensible"
+
+#: app/templates/admin_edit_history.html:65
+msgid "No longer marked as sensitive"
+msgstr "Ja no està marcada com a sensible"
+
+#: app/templates/admin_edit_history.html:71
+msgid "No changes to the post body."
+msgstr "Sense canvis en el cos de la publicació."
+
+#: app/templates/admin_edit_history.html:77
+msgid "Compare selected revisions"
+msgstr "Compara les revisions seleccionades"
+
+#: app/templates/admin_edit_history.html:83
+msgid "Compare from this revision"
+msgstr "Compara des d’esta revisió"
+
+#: app/templates/admin_edit_history.html:84
+msgid "Compare to this revision"
+msgstr "Compara fins a esta revisió"
+
+#: app/templates/admin_edit_history.html:89
+#: app/templates/admin_edit_history.html:91
+msgid "prev"
+msgstr "anterior"
+
+#: app/templates/admin_edit_history.html:94
+msgid "cur"
+msgstr "actual"
+
+#: app/templates/admin_edit_text.html:6
+#, python-format
+msgid "%(name)s - Edit"
+msgstr "%(name)s - Edita"
+
+#: app/templates/admin_edit_text.html:11
+msgid "Edit"
+msgstr "Edita"
+
+#: app/templates/admin_edit_text.html:30 app/templates/admin_new.html:75
+msgid "Content"
+msgstr "Contingut"
+
+#: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:94
+msgid "Markdown is supported. #hashtags, @mentions and :custom_emoji: work too."
+msgstr ""
+"S’admet Markdown. També funcionen les #etiquetes, les @mencions i els "
+":emojis_personalitzats:."
+
+#: app/templates/admin_edit_text.html:55 app/templates/admin_new.html:126
+msgid "will mark the post as sensitive"
+msgstr "avís de contingut (marcarà la publicació com a sensible)"
+
+#: app/templates/admin_edit_text.html:59 app/templates/admin_new.html:130
+msgid "More options"
+msgstr "Més opcions"
+
+#: app/templates/admin_edit_text.html:62 app/templates/admin_new.html:133
+msgid "URL alias"
+msgstr "Àlies d’URL"
+
+#: app/templates/admin_edit_text.html:63 app/templates/admin_new.html:134
+msgid "optional"
+msgstr "opcional"
+
+#: app/templates/admin_edit_text.html:64 app/templates/admin_new.html:135
+msgid "A short custom URL for this post, instead of its permalink."
+msgstr ""
+"Un URL curt personalitzat per a esta publicació, en lloc del seu enllaç "
+"permanent."
+
+#: app/templates/admin_edit_text.html:64
+msgid "Leave empty to remove the alias."
+msgstr "Deixeu-ho buit per eliminar l’àlies."
+
+#: app/templates/admin_edit_text.html:67
+msgid "Permalink:"
+msgstr "Enllaç permanent:"
+
+#: app/templates/admin_edit_text.html:72 app/templates/admin_new.html:139
+msgid "Language"
+msgstr "Idioma"
+
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
+#, python-format
+msgid "optional, e.g. %(lang)s"
+msgstr "opcional, p. ex. %(lang)s"
+
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
+msgid "BCP 47 language code, e.g. en or pt-BR"
+msgstr "codi d’idioma BCP 47, p. ex. en o pt-BR"
+
+#: app/templates/admin_edit_text.html:77 app/templates/admin_new.html:144
+msgid "Mark attachment(s) as sensitive"
+msgstr "Marca els adjunts com a sensibles"
+
+#: app/templates/admin_edit_text.html:83
+msgid "Current attachments"
+msgstr "Adjunts actuals"
+
+#: app/templates/admin_edit_text.html:84
+msgid "Uncheck an attachment to remove it when you submit."
+msgstr "Desmarqueu un adjunt per eliminar-lo en enviar el formulari."
+
+#: app/templates/admin_edit_text.html:90
+#: app/templates/components/attachments.html:31
+#: app/templates/components/markdown_bar.html:22
+#: app/templates/components/markdown_bar.html:36
+msgid "Image"
+msgstr "Imatge"
+
+#: app/templates/admin_edit_text.html:100
+msgid "Keep"
+msgstr "Mantén"
+
+#: app/templates/admin_edit_text.html:109
+msgid "Add attachments"
+msgstr "Afig adjunts"
+
+#: app/templates/admin_edit_text.html:111 app/templates/admin_new.html:153
+#, python-format
+msgid "%(filename)s: checking playback in this browser…"
+msgstr "%(filename)s: comprovant la reproducció en este navegador…"
+
+#: app/templates/admin_edit_text.html:112 app/templates/admin_new.html:154
+#, python-format
+msgid "%(filename)s: %(details)s — plays in this browser"
+msgstr "%(filename)s: %(details)s — es reprodueix en este navegador"
+
+#: app/templates/admin_edit_text.html:113 app/templates/admin_new.html:155
+#, python-format
+msgid ""
+"%(filename)s: this browser could not play this file (unsupported "
+"codec/container) — it may be rejected on upload. Re-encoding as H.264/AAC"
+" in an MP4 is the safest bet."
+msgstr ""
+"%(filename)s: este navegador no ha pogut reproduir el fitxer (còdec o "
+"contenidor no compatible) — és possible que es rebutge en pujar-lo. L’opció "
+"més segura és tornar-lo a codificar com a H.264/AAC en un MP4."
+
+#: app/templates/admin_edit_text.html:114 app/templates/admin_new.html:156
+#, python-format
+msgid ""
+"%(filename)s: couldn't generate a local preview in this browser (this "
+"check isn't authoritative — it may still upload and play fine; the server"
+" has the final say)."
+msgstr ""
+"%(filename)s: no s’ha pogut generar una previsualització local en este "
+"navegador (esta comprovació no és definitiva — és possible que es puge i es "
+"reproduïsca correctament; el servidor té la darrera paraula)."
+
+#: app/templates/admin_edit_text.html:116 app/templates/admin_new.html:158
+#, python-format
+msgid "Alt text for %(filename)s"
+msgstr "Text alternatiu per a %(filename)s"
+
+#: app/templates/admin_edit_text.html:119
+msgid "Submit"
+msgstr "Envia"
+
+#: app/templates/admin_inbox.html:9
+#, python-format
+msgid "%(name)s - Inbox"
+msgstr "%(name)s - Safata d’entrada"
+
+#: app/templates/admin_inbox.html:14 app/templates/layout.html:33
+msgid "Inbox"
+msgstr "Safata d’entrada"
+
+#: app/templates/admin_inbox.html:22
+msgid "start following people in the lookup section"
+msgstr "comenceu a seguir gent a la secció de cerca"
+
+#: app/templates/admin_inbox.html:23
+#, python-format
+msgid "Nothing to see yet, %(link)s."
+msgstr "Encara no hi ha res, %(link)s."
+
+#: app/templates/admin_inbox.html:30 app/templates/admin_profile.html:18
+#: app/templates/index.html:34
+msgid "shared"
+msgstr "ha compartit"
+
+#: app/templates/admin_inbox.html:39 app/templates/notifications.html:18
+msgid "followed you"
+msgstr "vos ha començat a seguir"
+
+#: app/templates/admin_inbox.html:44
+msgid "liked one of your posts"
+msgstr "li ha agradat una de les vostres publicacions"
+
+#: app/templates/admin_mutes.html:6 app/templates/admin_mutes.html:11
+msgid "Muted accounts"
+msgstr "Comptes silenciats"
+
+#: app/templates/admin_mutes.html:25
+msgid "No muted accounts."
+msgstr "Cap compte silenciat."
+
+#: app/templates/admin_mutes.html:32
+msgid ""
+"Muting is local: nothing is sent to the muted account. Their posts stop "
+"showing up in the stream, and their notifications are hidden."
+msgstr ""
+"Silenciar és local: no s’envia res al compte silenciat. Les seues "
+"publicacions deixen d’aparéixer al flux i les seues notificacions s’amaguen."
+
+#: app/templates/admin_new.html:8
+#, python-format
+msgid "%(name)s - New"
+msgstr "%(name)s - Nou"
+
+#: app/templates/admin_new.html:13 app/templates/layout.html:31
+msgid "New"
+msgstr "Nou"
+
+#: app/templates/admin_new.html:16
+msgid "In reply to:"
+msgstr "En resposta a:"
+
+#: app/templates/admin_new.html:21
+msgid "Quoting:"
+msgstr "Citant:"
+
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
+#: app/templates/object.html:18
+msgid "Note"
+msgstr "Nota"
+
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
+msgid "Article"
+msgstr "Article"
+
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
+msgid "Question"
+msgstr "Pregunta"
+
+#: app/templates/admin_new.html:44
+msgid "Public - sent to followers and visible on the homepage"
+msgstr "Públic - enviat als seguidors i visible a la pàgina d’inici"
+
+#: app/templates/admin_new.html:45
+msgid "Unlisted - like public, but hidden from the homepage"
+msgstr "No llistat - com el públic, però amagat de la pàgina d’inici"
+
+#: app/templates/admin_new.html:46
+msgid "Followers only"
+msgstr "Només seguidors"
+
+#: app/templates/admin_new.html:47
+msgid "Direct - only visible for mentioned actors"
+msgstr "Directe - només visible per als actors mencionats"
+
+#: app/templates/admin_new.html:59
+msgid "Visibility"
+msgstr "Visibilitat"
+
+#: app/templates/admin_new.html:93
+msgid "Hey!"
+msgstr "Ei!"
+
+#: app/templates/admin_new.html:100
+msgid "Poll type"
+msgstr "Tipus d’enquesta"
+
+#: app/templates/admin_new.html:102
+msgid "single choice"
+msgstr "opció única"
+
+#: app/templates/admin_new.html:103
+msgid "multiple choices"
+msgstr "opcions múltiples"
+
+#: app/templates/admin_new.html:107
+msgid "Poll duration"
+msgstr "Durada de l’enquesta"
+
+#: app/templates/admin_new.html:109
+msgid "ends in 5 minutes"
+msgstr "acaba d’ací a 5 minuts"
+
+#: app/templates/admin_new.html:110
+msgid "ends in 30 minutes"
+msgstr "acaba d’ací a 30 minuts"
+
+#: app/templates/admin_new.html:111
+msgid "ends in 1 hour"
+msgstr "acaba d’ací a 1 hora"
+
+#: app/templates/admin_new.html:112
+msgid "ends in 6 hours"
+msgstr "acaba d’ací a 6 hores"
+
+#: app/templates/admin_new.html:113
+msgid "ends in 1 day"
+msgstr "acaba d’ací a 1 dia"
+
+#: app/templates/admin_new.html:118
+#, python-format
+msgid "Option %(n)s"
+msgstr "Opció %(n)s"
+
+#: app/templates/admin_new.html:119
+msgid "leave empty to disable"
+msgstr "deixeu-ho buit per desactivar-la"
+
+#: app/templates/admin_new.html:151
+msgid "Attachments"
+msgstr "Adjunts"
+
+#: app/templates/admin_new.html:160
+msgid "Publish"
+msgstr "Publica"
+
+#: app/templates/admin_outbox.html:10
+#, python-format
+msgid "%(name)s - Outbox"
+msgstr "%(name)s - Safata d’eixida"
+
+#: app/templates/admin_outbox.html:15 app/templates/layout.html:33
+msgid "Outbox"
+msgstr "Safata d’eixida"
+
+#: app/templates/admin_outbox.html:23
+msgid "You shared"
+msgstr "Heu compartit"
+
+#: app/templates/admin_outbox.html:30
+msgid "You liked"
+msgstr "Vos ha agradat"
+
+#: app/templates/admin_outbox.html:37
+msgid "You followed"
+msgstr "Heu seguit"
+
+#: app/templates/admin_profile.html:32
+#: app/templates/components/pagination.html:4
+msgid "See more"
+msgstr "Veure’n més"
+
+#: app/templates/admin_stream.html:11 app/templates/layout.html:32
+msgid "Stream"
+msgstr "Flux"
+
+#: app/templates/articles.html:4
+#, python-format
+msgid "%(name)s's articles"
+msgstr "Articles de %(name)s"
+
+#: app/templates/articles.html:24 app/templates/index.html:46
+msgid "Previous"
+msgstr "Anterior"
+
+#: app/templates/articles.html:28 app/templates/index.html:50
+msgid "Next"
+msgstr "Següent"
+
+#: app/templates/custom_page.html:10 app/templates/index.html:11
+msgid "ActivityPub profile"
+msgstr "Perfil d’ActivityPub"
+
+#: app/templates/custom_page.html:13 app/templates/index.html:6
+#: app/templates/index.html:14 app/templates/layout.html:9
+#: app/templates/layout.html:10 app/templates/layout.html:11
+#: app/templates/object.html:17
+#, python-format
+msgid "%(name)s's microblog"
+msgstr "Microblog de %(name)s"
+
+#: app/templates/custom_page.html:14 app/templates/index.html:15
+msgid "Homepage"
+msgstr "Pàgina d’inici"
+
+#: app/templates/followers.html:5
+#, python-format
+msgid "%(name)s's followers"
+msgstr "Seguidors de %(name)s"
+
+#: app/templates/followers.html:27 app/templates/following.html:27
+#, python-format
+msgid "And %(count)s more."
+msgid_plural "And %(count)s more."
+msgstr[0] "I %(count)s més."
+msgstr[1] "I %(count)s més."
+
+#: app/templates/followers.html:33
+msgid "Manage followers"
+msgstr "Gestiona els seguidors"
+
+#: app/templates/following.html:5
+#, python-format
+msgid "%(name)s's follows"
+msgstr "Seguits per %(name)s"
+
+#: app/templates/following.html:33
+msgid "Manage follows"
+msgstr "Gestiona els seguits"
+
+#: app/templates/header.html:49
+msgid "Sections"
+msgstr "Seccions"
+
+#: app/templates/header.html:54
+msgid "Notes"
+msgstr "Notes"
+
+#: app/templates/index.html:58
+msgid "write your first note"
+msgstr "escriviu la vostra primera nota"
+
+#: app/templates/index.html:59
+#, python-format
+msgid "Nothing here yet — %(link)s."
+msgstr "Encara no hi ha res — %(link)s."
+
+#: app/templates/index.html:61
+msgid "Nothing to see here yet!"
+msgstr "Encara no hi ha res per veure!"
+
+#: app/templates/indieauth_flow.html:5 app/templates/indieauth_flow.html:9
+#, python-format
+msgid "Authorize %(name)s"
+msgstr "Autoritza %(name)s"
+
+#: app/templates/indieauth_flow.html:24
+#, python-format
+msgid ""
+"wants you to login%(as_who)s with the following redirect URI: "
+"<code>%(uri)s</code>."
+msgstr ""
+"vol que inicieu sessió%(as_who)s amb l’URI de redirecció següent: <code>%"
+"(uri)s</code>."
+
+#: app/templates/indieauth_flow.html:30
+msgid "Scopes"
+msgstr "Àmbits"
+
+#: app/templates/indieauth_flow.html:45 app/templates/login.html:21
+msgid "login"
+msgstr "inicia sessió"
+
+#: app/templates/layout.html:20
+msgid "Skip to content"
+msgstr "Ves al contingut"
+
+#: app/templates/layout.html:28
+msgid "Admin"
+msgstr "Administració"
+
+#: app/templates/layout.html:30
+msgid "Public"
+msgstr "Públic"
+
+#: app/templates/layout.html:34
+msgid "DMs"
+msgstr "MD"
+
+#: app/templates/layout.html:35 app/templates/notifications.html:12
+msgid "Notifications"
+msgstr "Notificacions"
+
+#: app/templates/layout.html:35
+#, python-format
+msgid "%(count)s unread"
+msgid_plural "%(count)s unread"
+msgstr[0] "%(count)s no llegit"
+msgstr[1] "%(count)s no llegits"
+
+#: app/templates/layout.html:36 app/templates/lookup.html:11
+#: app/templates/lookup.html:19
+msgid "Lookup"
+msgstr "Cerca"
+
+#: app/templates/layout.html:37
+msgid "Bookmarks"
+msgstr "Marcadors"
+
+#: app/templates/layout.html:38
+msgid "Blocks"
+msgstr "Bloquejats"
+
+#: app/templates/layout.html:39
+msgid "Mutes"
+msgstr "Silenciats"
+
+#: app/templates/layout.html:40
+msgid "Logout"
+msgstr "Tanca la sessió"
+
+#: app/templates/layout.html:61
+#, python-format
+msgid "Powered by %(mbp)s and %(ap)s."
+msgstr "Funciona amb %(mbp)s i %(ap)s."
+
+#: app/templates/login.html:3 app/templates/login.html:10
+msgid "Login"
+msgstr "Inici de sessió"
+
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr "Massa intents d’inici de sessió fallits. Torneu-ho a provar més tard."
+
+#: app/templates/login.html:14
+msgid "Invalid password."
+msgstr "Contrasenya no vàlida."
+
+#: app/templates/login.html:19 app/templates/login.html:20
+msgid "password"
+msgstr "contrasenya"
+
+#: app/templates/lookup.html:14
+msgid ""
+"Interact with an ActivityPub object via its URL or look for a user using "
+"<i>@user@domain.tld</i>"
+msgstr ""
+"Interaccioneu amb un objecte d’ActivityPub mitjançant el seu URL o cerqueu "
+"un usuari amb <i>@usuari@domini.tld</i>"
+
+#: app/templates/lookup.html:17
+msgid "URL or fediverse handle"
+msgstr "URL o identificador del Fedivers"
+
+#: app/templates/lookup.html:31
+msgid "The remote object is unavailable."
+msgstr "L’objecte remot no està disponible."
+
+#: app/templates/lookup.html:33
+msgid "Missing permissions to fetch the remote object."
+msgstr "Falten permisos per obtindre l’objecte remot."
+
+#: app/templates/lookup.html:35
+msgid "Lookup timed out, please try refreshing the page."
+msgstr "La cerca ha esgotat el temps d’espera; torneu a carregar la pàgina."
+
+#: app/templates/lookup.html:37
+msgid "This is not a URL or a fediverse handle (@user@domain.tld)."
+msgstr ""
+"Això no és un URL ni un identificador del Fedivers (@usuari@domini.tld)."
+
+#: app/templates/lookup.html:39
+msgid "Unexpected error, please check the logs and report an issue if needed."
+msgstr "Error inesperat; reviseu els registres i notifiqueu-ho si cal."
+
+#: app/templates/notifications.html:8
+#, python-format
+msgid "%(name)s - Notifications"
+msgstr "%(name)s - Notificacions"
+
+#: app/templates/notifications.html:21
+msgid "sent a follow request"
+msgstr "ha enviat una sol·licitud de seguiment"
+
+#: app/templates/notifications.html:25
+msgid "unfollowed you"
+msgstr "ha deixat de seguir-vos"
+
+#: app/templates/notifications.html:28
+msgid "accepted your follow request"
+msgstr "ha acceptat la vostra sol·licitud de seguiment"
+
+#: app/templates/notifications.html:31
+msgid "rejected your follow request"
+msgstr "ha rebutjat la vostra sol·licitud de seguiment"
+
+#: app/templates/components/actor.html:64 app/templates/notifications.html:34
+msgid "blocked you"
+msgstr "vos ha bloquejat"
+
+#: app/templates/notifications.html:37
+msgid "unblocked you"
+msgstr "vos ha desbloquejat"
+
+#: app/templates/notifications.html:40
+msgid "was blocked"
+msgstr "ha estat bloquejat"
+
+#: app/templates/notifications.html:43
+msgid "was unblocked"
+msgstr "ha estat desbloquejat"
+
+#: app/templates/notifications.html:46
+msgid "asked to quote a post"
+msgstr "ha demanat citar una publicació"
+
+#: app/templates/notifications.html:59
+msgid "quoted a post"
+msgstr "ha citat una publicació"
+
+#: app/templates/notifications.html:65
+msgid "sent a report"
+msgstr "ha enviat una denúncia"
+
+#: app/templates/notifications.html:76
+msgid "has moved to"
+msgstr "s’ha traslladat a"
+
+#: app/templates/notifications.html:83
+msgid "liked a post"
+msgstr "li ha agradat una publicació"
+
+#: app/templates/notifications.html:86
+msgid "unliked a post"
+msgstr "ja no li agrada una publicació"
+
+#: app/templates/notifications.html:89
+msgid "shared a post"
+msgstr "ha compartit una publicació"
+
+#: app/templates/notifications.html:92
+msgid "unshared a post"
+msgstr "ha deixat de compartir una publicació"
+
+#: app/templates/notifications.html:95
+msgid "mentioned you"
+msgstr "vos ha mencionat"
+
+#: app/templates/notifications.html:102
+#, python-format
+msgid "new webmention from %(source)s"
+msgstr "nova webmention de %(source)s"
+
+#: app/templates/notifications.html:110
+#, python-format
+msgid "updated webmention from %(source)s"
+msgstr "webmention actualitzada de %(source)s"
+
+#: app/templates/notifications.html:114
+msgid "published a new post"
+msgstr "ha fet una publicació nova"
+
+#: app/templates/notifications.html:117
+msgid "edited a post"
+msgstr "ha editat una publicació"
+
+#: app/templates/notifications.html:121
+msgid "a poll has ended"
+msgstr "una enquesta ha finalitzat"
+
+#: app/templates/components/actor.html:18 app/templates/notifications.html:123
+msgid "new"
+msgstr "nou"
+
+#: app/templates/notifications.html:131
+#, python-format
+msgid "deleted webmention from %(source)s"
+msgstr "webmention suprimida de %(source)s"
+
+#: app/templates/object.html:11
+#, python-format
+msgid "%(name)s: \"%(excerpt)s\""
+msgstr "%(name)s: «%(excerpt)s»"
+
+#: app/templates/redirect.html:4
+#: app/templates/redirect_to_remote_instance.html:4
+#, python-format
+msgid "%(name)s's microblog - Redirect"
+msgstr "Microblog de %(name)s - Redirecció"
+
+#: app/templates/redirect.html:12
+#, python-format
+msgid "You are being redirected to: %(link)s"
+msgstr "Se vos està redirigint a: %(link)s"
+
+#: app/templates/redirect_to_remote_instance.html:12
+#, python-format
+msgid "You are being redirected to your instance: %(link)s"
+msgstr "Se vos està redirigint a la vostra instància: %(link)s"
+
+#: app/templates/remote_follow.html:5
+#, python-format
+msgid "Remote follow %(name)s"
+msgstr "Seguiment remot de %(name)s"
+
+#: app/templates/remote_follow.html:13
+#, python-format
+msgid "Follow %(name)s"
+msgstr "Segueix %(name)s"
+
+#: app/templates/remote_follow.html:15
+msgid "ActivityPub"
+msgstr "ActivityPub"
+
+#: app/templates/remote_follow.html:16
+msgid ""
+"If you have an ActivityPub account (e.g. Mastodon, Pleroma...), you can "
+"follow\n"
+"me to receive my posts on your home feed."
+msgstr ""
+"Si teniu un compte d’ActivityPub (p. ex. Mastodon, Pleroma...), podeu seguir-"
+"me\n"
+"per rebre les meues publicacions al vostre flux principal."
+
+#: app/templates/remote_follow.html:19 app/templates/remote_interact.html:22
+msgid "What's your account?"
+msgstr "Quin és el vostre compte?"
+
+#: app/templates/components/admin_buttons.html:80
+#: app/templates/remote_follow.html:23
+msgid "follow"
+msgstr "segueix"
+
+#: app/templates/remote_follow.html:26
+msgid "RSS"
+msgstr "RSS"
+
+#: app/templates/remote_follow.html:27
+msgid ""
+"You can also follow me using the following <a href=\"/feed.json\">RSS "
+"Feed</a>."
+msgstr ""
+"També podeu seguir-me mitjançant el <a href=\"/feed.json\">canal RSS</a> "
+"següent."
+
+#: app/templates/remote_interact.html:6
+msgid "Interact from your instance"
+msgstr "Interacciona des de la vostra instància"
+
+#: app/templates/remote_interact.html:14
+msgid "Interact with this object"
+msgstr "Interacciona amb este objecte"
+
+#: app/templates/remote_interact.html:25 app/templates/utils.html:242
+msgid "interact from your instance"
+msgstr "interacciona des de la vostra instància"
+
+#: app/templates/utils.html:42
+#, python-format
+msgid ""
+"in reply to <a href=\"%(href)s\" title=\"%(href)s\" rel=\"nofollow\">\n"
+"        this object\n"
+"    </a>"
+msgstr ""
+"en resposta a <a href=\"%(href)s\" title=\"%(href)s\" rel=\"nofollow\">\n"
+"        este objecte\n"
+"    </a>"
+
+#: app/templates/utils.html:55 app/templates/utils.html:236
+msgid "permalink"
+msgstr "enllaç permanent"
+
+#: app/templates/utils.html:115
+#, python-format
+msgid ""
+"in reply to <a href=\"%(href)s\" title=\"%(title)s\" rel=\"nofollow\">\n"
+"            this object\n"
+"        </a>"
+msgstr ""
+"en resposta a <a href=\"%(href)s\" title=\"%(title)s\" rel=\"nofollow\">\n"
+"            este objecte\n"
+"        </a>"
+
+#: app/templates/utils.html:134
+#, python-format
+msgid ""
+"On %(start)s\n"
+"            (ends %(end)s)"
+msgstr ""
+"El %(start)s\n"
+"            (acaba el %(end)s)"
+
+#: app/templates/utils.html:143
+msgid "Location"
+msgstr "Ubicació"
+
+#: app/templates/utils.html:164
+msgid "show more"
+msgstr "mostra’n més"
+
+#: app/templates/utils.html:164
+msgid "show less"
+msgstr "mostra’n menys"
+
+#: app/templates/utils.html:195
+msgid "you voted for this answer"
+msgstr "heu votat esta resposta"
+
+#: app/templates/utils.html:202
+#, python-format
+msgid "%(count)s vote"
+msgid_plural "%(count)s votes"
+msgstr[0] "%(count)s vot"
+msgstr[1] "%(count)s vots"
+
+#: app/templates/utils.html:214
+msgid "vote"
+msgstr "vota"
+
+#: app/templates/utils.html:256
+msgid "ended"
+msgstr "ha acabat"
+
+#: app/templates/utils.html:256
+msgid "ends"
+msgstr "acaba"
+
+#: app/templates/utils.html:263
+#, python-format
+msgid "%(count)s voter"
+msgid_plural "%(count)s voters"
+msgstr[0] "%(count)s votant"
+msgstr[1] "%(count)s votants"
+
+#: app/templates/utils.html:275
+#, python-format
+msgid "<strong>%(count)s</strong> like"
+msgid_plural "<strong>%(count)s</strong> likes"
+msgstr[0] "<strong>%(count)s</strong> m’agrada"
+msgstr[1] "<strong>%(count)s</strong> m’agrada"
+
+#: app/templates/utils.html:281
+#, python-format
+msgid "<strong>%(count)s</strong> share"
+msgid_plural "<strong>%(count)s</strong> shares"
+msgstr[0] "<strong>%(count)s</strong> compartició"
+msgstr[1] "<strong>%(count)s</strong> comparticions"
+
+#: app/templates/utils.html:287
+#, python-format
+msgid "<strong>%(count)s</strong> webmention"
+msgid_plural "<strong>%(count)s</strong> webmentions"
+msgstr[0] "<strong>%(count)s</strong> webmention"
+msgstr[1] "<strong>%(count)s</strong> webmentions"
+
+#: app/templates/utils.html:296
+#, python-format
+msgid "<strong>%(count)s</strong> reply"
+msgid_plural "<strong>%(count)s</strong> replies"
+msgstr[0] "<strong>%(count)s</strong> resposta"
+msgstr[1] "<strong>%(count)s</strong> respostes"
+
+#: app/templates/utils.html:341
+msgid "unlike"
+msgstr "ja no m’agrada"
+
+#: app/templates/utils.html:358
+msgid "unshare"
+msgstr "deixa de compartir"
+
+#: app/templates/utils.html:402
+msgid "Likes"
+msgstr "M’agrada"
+
+#: app/templates/utils.html:411 app/templates/utils.html:428
+#, python-format
+msgid "and %(count)s more."
+msgid_plural "and %(count)s more."
+msgstr[0] "i %(count)s més."
+msgstr[1] "i %(count)s més."
+
+#: app/templates/utils.html:419
+msgid "Shares"
+msgstr "Comparticions"
+
+#: app/templates/utils.html:436
+msgid "Webmentions"
+msgstr "Webmentions"
+
+#: app/templates/components/actor.html:67
+msgid "already following"
+msgstr "ja el seguiu"
+
+#: app/templates/components/actor.html:68
+msgid "unfollow"
+msgstr "deixa de seguir"
+
+#: app/templates/components/actor.html:74
+msgid "follow request rejected"
+msgstr "sol·licitud de seguiment rebutjada"
+
+#: app/templates/components/actor.html:79
+msgid "follow request sent"
+msgstr "sol·licitud de seguiment enviada"
+
+#: app/templates/components/actor.html:80
+msgid "undo follow"
+msgstr "desfés el seguiment"
+
+#: app/templates/components/actor.html:86
+msgid "follows you"
+msgstr "vos segueix"
+
+#: app/templates/components/actor.html:95
+#, python-format
+msgid "has moved to %(target)s"
+msgstr "s’ha traslladat a %(target)s"
+
+#: app/templates/components/actor.html:99
+msgid "blocked"
+msgstr "bloquejat"
+
+#: app/templates/components/actor.html:106
+#, python-format
+msgid "muted until %(expiry)s"
+msgstr "silenciat fins al %(expiry)s"
+
+#: app/templates/components/actor.html:108
+msgid "muted"
+msgstr "silenciat"
+
+#: app/templates/components/actor.html:126
+msgid "accepted"
+msgstr "acceptat"
+
+#: app/templates/components/actor.html:128
+msgid "rejected"
+msgstr "rebutjat"
+
+#: app/templates/components/actor.html:144
+msgid "remote profile"
+msgstr "perfil remot"
+
+#: app/templates/components/admin_buttons.html:8
+msgid "block"
+msgstr "bloqueja"
+
+#: app/templates/components/admin_buttons.html:17
+msgid "unblock"
+msgstr "desbloqueja"
+
+#: app/templates/components/admin_buttons.html:26
+msgid "mute"
+msgstr "silencia"
+
+#: app/templates/components/admin_buttons.html:35
+msgid "unmute"
+msgstr "deixa de silenciar"
+
+#: app/templates/components/admin_buttons.html:44
+msgid "hide shares"
+msgstr "amaga les comparticions"
+
+#: app/templates/components/admin_buttons.html:53
+msgid "show shares"
+msgstr "mostra les comparticions"
+
+#: app/templates/components/admin_buttons.html:62
+msgid "notify on new posts"
+msgstr "notifica’m les publicacions noves"
+
+#: app/templates/components/admin_buttons.html:71
+msgid "don't notify on new posts"
+msgstr "no em notifiques les publicacions noves"
+
+#: app/templates/components/admin_buttons.html:89
+msgid "accept follow"
+msgstr "accepta el seguiment"
+
+#: app/templates/components/admin_buttons.html:98
+msgid "reject follow"
+msgstr "rebutja el seguiment"
+
+#: app/templates/components/admin_buttons.html:107
+msgid "accept quote"
+msgstr "accepta la citació"
+
+#: app/templates/components/admin_buttons.html:116
+msgid "reject quote"
+msgstr "rebutja la citació"
+
+#: app/templates/components/admin_buttons.html:125
+msgid "revoke quote"
+msgstr "revoca la citació"
+
+#: app/templates/components/admin_buttons.html:134
+msgid "like"
+msgstr "m’agrada"
+
+#: app/templates/components/admin_buttons.html:143
+msgid "bookmark"
+msgstr "afig als marcadors"
+
+#: app/templates/components/admin_buttons.html:152
+msgid "unbookmark"
+msgstr "trau dels marcadors"
+
+#: app/templates/components/admin_buttons.html:161
+msgid "pin"
+msgstr "fixa"
+
+#: app/templates/components/admin_buttons.html:170
+msgid "unpin"
+msgstr "deixa de fixar"
+
+#: app/templates/components/admin_buttons.html:177
+msgid "edit"
+msgstr "edita"
+
+#: app/templates/components/admin_buttons.html:182
+msgid "history"
+msgstr "historial"
+
+#: app/templates/components/admin_buttons.html:186
+msgid ""
+"Do you really want to delete this object? A Delete will be sent to the "
+"other servers that have it."
+msgstr ""
+"Segur que voleu suprimir este objecte? S’enviarà una supressió (Delete) als "
+"altres servidors que el tinguen."
+
+#: app/templates/components/admin_buttons.html:190
+msgid "delete"
+msgstr "suprimeix"
+
+#: app/templates/components/admin_buttons.html:195
+msgid ""
+"Do you really want to delete this object? It will only be removed from "
+"this instance."
+msgstr ""
+"Segur que voleu suprimir este objecte? Només se suprimirà d’esta instància."
+
+#: app/templates/components/admin_buttons.html:199
+#: app/templates/components/admin_buttons.html:208
+msgid "local delete"
+msgstr "suprimeix localment"
+
+#: app/templates/components/admin_buttons.html:204
+msgid ""
+"Do you really want to delete this webmention? It will only be removed "
+"from this instance."
+msgstr ""
+"Segur que voleu suprimir esta webmention? Només se suprimirà d’esta "
+"instància."
+
+#: app/templates/components/admin_buttons.html:217
+msgid "share"
+msgstr "comparteix"
+
+#: app/templates/components/admin_buttons.html:226
+msgid "undo"
+msgstr "desfés"
+
+#: app/templates/components/admin_buttons.html:233
+msgid "reply"
+msgstr "respon"
+
+#: app/templates/components/admin_buttons.html:240
+msgid "quote"
+msgstr "cita"
+
+#: app/templates/components/admin_buttons.html:248
+msgid "direct message"
+msgstr "missatge directe"
+
+#: app/templates/components/admin_buttons.html:255
+msgid "mention"
+msgstr "menciona"
+
+#: app/templates/components/admin_buttons.html:262
+msgid "profile"
+msgstr "perfil"
+
+#: app/templates/components/admin_buttons.html:273
+msgid "expand"
+msgstr "amplia"
+
+#: app/templates/components/admin_buttons.html:282
+msgid "fetch replies"
+msgstr "recupera les respostes"
+
+#: app/templates/components/attachments.html:5
+msgid "Sensitive content"
+msgstr "Contingut sensible"
+
+#: app/templates/components/filters.html:4
+msgid "Filter by"
+msgstr "Filtra per"
+
+#: app/templates/components/filters.html:13
+msgid "Reset filter"
+msgstr "Neteja el filtre"
+
+#: app/templates/components/filters.html:22
+msgid "Page"
+msgstr "Pàgina"
+
+#: app/templates/components/filters.html:22
+msgid "Like"
+msgstr "M’agrada"
+
+#: app/templates/components/filters.html:22
+msgid "Announce"
+msgstr "Compartit"
+
+#: app/templates/components/markdown_bar.html:11
+#: app/templates/components/markdown_bar.html:28
+msgid "Markdown formatting"
+msgstr "Format Markdown"
+
+#: app/templates/components/markdown_bar.html:12
+msgid "bold text"
+msgstr "text en negreta"
+
+#: app/templates/components/markdown_bar.html:12
+msgid "Bold"
+msgstr "Negreta"
+
+#: app/templates/components/markdown_bar.html:13
+msgid "italic text"
+msgstr "text en cursiva"
+
+#: app/templates/components/markdown_bar.html:13
+msgid "Italic"
+msgstr "Cursiva"
+
+#: app/templates/components/markdown_bar.html:14
+msgid "strikethrough text"
+msgstr "text ratllat"
+
+#: app/templates/components/markdown_bar.html:14
+msgid "Strikethrough"
+msgstr "Ratllat"
+
+#: app/templates/components/markdown_bar.html:15
+msgid "heading"
+msgstr "títol"
+
+#: app/templates/components/markdown_bar.html:15
+msgid "Heading"
+msgstr "Títol"
+
+#: app/templates/components/markdown_bar.html:16
+msgid "quoted text"
+msgstr "text citat"
+
+#: app/templates/components/markdown_bar.html:16
+msgid "Quote"
+msgstr "Cita"
+
+#: app/templates/components/markdown_bar.html:17
+#: app/templates/components/markdown_bar.html:18
+msgid "list item"
+msgstr "element de la llista"
+
+#: app/templates/components/markdown_bar.html:17
+msgid "Bulleted list"
+msgstr "Llista amb vinyetes"
+
+#: app/templates/components/markdown_bar.html:18
+msgid "Numbered list"
+msgstr "Llista numerada"
+
+#: app/templates/components/markdown_bar.html:19
+#: app/templates/components/markdown_bar.html:20
+msgid "code"
+msgstr "codi"
+
+#: app/templates/components/markdown_bar.html:19
+msgid "Inline code"
+msgstr "Codi en línia"
+
+#: app/templates/components/markdown_bar.html:20
+msgid "Code block"
+msgstr "Bloc de codi"
+
+#: app/templates/components/markdown_bar.html:21
+msgid "link text"
+msgstr "text de l’enllaç"
+
+#: app/templates/components/markdown_bar.html:21
+#: app/templates/components/markdown_bar.html:35
+msgid "Link"
+msgstr "Enllaç"
+
+#: app/templates/components/markdown_bar.html:21
+msgid "url"
+msgstr "url"
+
+#: app/templates/components/markdown_bar.html:22
+msgid "alt text"
+msgstr "text alternatiu"
+
+#: app/templates/components/markdown_bar.html:22
+msgid "img"
+msgstr "img"
+
+#: app/templates/components/markdown_bar.html:30
+msgid "Headings"
+msgstr "Títols"
+
+#: app/templates/components/markdown_bar.html:31
+msgid "Emphasis"
+msgstr "Èmfasi"
+
+#: app/templates/components/markdown_bar.html:32
+msgid "Code"
+msgstr "Codi"
+
+#: app/templates/components/markdown_bar.html:33
+msgid "Blockquote"
+msgstr "Cita en bloc"
+
+#: app/templates/components/markdown_bar.html:34
+msgid "Lists"
+msgstr "Llistes"
+
+#: app/templates/components/markdown_bar.html:34
+msgid "indent 2 spaces to nest"
+msgstr "indenta 2 espais per imbricar"
+
+#: app/templates/components/markdown_bar.html:37
+msgid "Table"
+msgstr "Taula"
+
+#: app/templates/components/markdown_bar.html:37
+msgid "then"
+msgstr "després"
+
+#: app/templates/components/markdown_bar.html:38
+msgid "Horizontal rule"
+msgstr "Regla horitzontal"
+
+#: app/templates/components/markdown_bar.html:39
+msgid "Line break"
+msgstr "Salt de línia"
+
+#: app/templates/components/markdown_bar.html:39
+msgid "end a line with two spaces"
+msgstr "acaba una línia amb dos espais"
+
+#: app/templates/components/markdown_bar.html:40
+msgid "Autolink"
+msgstr "Enllaç automàtic"
+
+#: app/templates/components/markdown_bar.html:40
+msgid "or a bare URL"
+msgstr "o un URL sense format"
+
+#: app/templates/components/markdown_bar.html:41
+msgid "Fediverse"
+msgstr "Fedivers"
+
+#: app/templates/components/markdown_bar.html:43
+msgid ""
+"Not supported: task lists (- [ ]) and footnotes ([^1]). Raw HTML is "
+"filtered down to a small set of tags."
+msgstr ""
+"No compatible: llistes de tasques (- [ ]) i notes al peu ([^1]). L’HTML en "
+"brut es filtra a un conjunt reduït d’etiquetes."
+
+#~ msgid "%(name)s - New Post"
+#~ msgstr "%(name)s - Publicació nova"

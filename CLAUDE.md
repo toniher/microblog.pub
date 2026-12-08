@@ -29,7 +29,7 @@ Pleroma, PeerTube, PixelFed…) and doubles as an IndieWeb citizen.
   (config, uploads, secrets, the DB).
 - **Localizable interface**: gettext-based i18n. Both public and `/admin` pages
   negotiate the visitor's `Accept-Language` against the available locales, falling
-  back to the instance's configured `language_code`. Bundled locales: `en`, `ca`,
+  back to the instance's configured `language_code`. Bundled locales: `en`, `ca`, `ca@valencia`,
   `es`, `fr`, `it`, `ro`. See `app/i18n.py` and "Translations / i18n" in
   `docs/developer_guide.md`.
 

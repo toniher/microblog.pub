@@ -2,13 +2,12 @@
 # Copyright (C) 2026 ORGANIZATION
 # This file is distributed under the same license as the PROJECT project.
 # FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
-#
 msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "POT-Creation-Date: 2026-12-08 09:38+0100\n"
-"PO-Revision-Date: 2026-07-17 22:19+0200\n"
+"PO-Revision-Date: 2026-12-08 13:49+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ca\n"
 "Language-Team: ca <LL@li.org>\n"
@@ -17,19 +16,20 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
+"X-Generator: Minairó 1.18.0\n"
 
 #: app/admin.py:138
 msgid "Error: invalid URL alias"
-msgstr "Error: àlies d'URL no vàlid"
+msgstr "Error: àlies d’URL no vàlid"
 
 #: app/admin.py:142
 msgid "Error: URL alias is too long"
-msgstr "Error: l'àlies d'URL és massa llarg"
+msgstr "Error: l’àlies d’URL és massa llarg"
 
 #: app/admin.py:162
 #, python-format
 msgid "Error: URL alias %(alias)s is already used"
-msgstr "Error: l'àlies d'URL %(alias)s ja s'està utilitzant"
+msgstr "Error: l’àlies d’URL %(alias)s ja s’està utilitzant"
 
 #: app/admin.py:1602
 msgid "Error: file is too large"
@@ -41,11 +41,11 @@ msgstr "cal tornar a seleccionar els fitxers abans de tornar-ho a provar"
 
 #: app/admin.py:1608
 msgid "Error: unable to process upload"
-msgstr "Error: no s'ha pogut processar la pujada"
+msgstr "Error: no s’ha pogut processar la pujada"
 
 #: app/admin.py:1613
 msgid "Error: Unable to process upload"
-msgstr "Error: no s'ha pogut processar la pujada"
+msgstr "Error: no s’ha pogut processar la pujada"
 
 #: app/admin.py:1708 app/admin.py:1728 app/admin.py:1923
 msgid "Error: object must have a content"
@@ -53,7 +53,7 @@ msgstr "Error: el contingut és obligatori"
 
 #: app/admin.py:1718 app/admin.py:1935
 msgid "Error: invalid language code"
-msgstr "Error: codi d'idioma no vàlid"
+msgstr "Error: codi d’idioma no vàlid"
 
 #: app/admin.py:1731
 msgid "Error: an article must have a title"
@@ -65,7 +65,7 @@ msgstr "Error: visibilitat no vàlida"
 
 #: app/admin.py:1744
 msgid "Error: unable to find the object being replied to"
-msgstr "Error: no s'ha pogut trobar l'objecte al qual respons"
+msgstr "Error: no s’ha pogut trobar l’objecte al qual respons"
 
 #: app/admin.py:1757
 msgid "Error: a poll must have at least 2 answers"
@@ -73,11 +73,11 @@ msgstr "Error: una enquesta ha de tenir com a mínim 2 respostes"
 
 #: app/admin.py:1763
 msgid "Error: invalid poll duration"
-msgstr "Error: durada de l'enquesta no vàlida"
+msgstr "Error: durada de l’enquesta no vàlida"
 
 #: app/admin.py:1797
 msgid "Error: unable to create the post"
-msgstr "Error: no s'ha pogut crear la publicació"
+msgstr "Error: no s’ha pogut crear la publicació"
 
 #: app/config.py:514
 msgid "please try again"
@@ -132,7 +132,7 @@ msgstr "Quant a"
 
 #: app/templates/about.html:27
 msgid "Posts"
-msgstr "Notes"
+msgstr "Publicacions"
 
 #: app/templates/about.html:31 app/templates/articles.html:10
 #: app/templates/header.html:56
@@ -151,7 +151,7 @@ msgstr "Seguint"
 
 #: app/templates/about.html:50
 msgid "Fediverse handle"
-msgstr "Identificador del Fediverse"
+msgstr "Identificador del Fedivers"
 
 #: app/templates/about.html:51 app/templates/components/filters.html:22
 #: app/templates/header.html:11
@@ -168,20 +168,20 @@ msgid ""
 "This is a single-user instance running %(mbp)s, federating over %(ap)s. "
 "It has no other users, and does not accept sign-ups."
 msgstr ""
-"Aquesta és una instància d'un sol usuari que executa %(mbp)s, federant-se"
-" a través d'%(ap)s. No té altres usuaris ni accepta registres."
+"Aquesta és una instància d’un sol usuari que executa %(mbp)s, federant-se a "
+"través d’%(ap)s. No té altres usuaris ni accepta registres."
 
 #: app/templates/admin_blocks.html:6 app/templates/admin_blocks.html:11
 msgid "Blocked accounts"
-msgstr "Comptes blocats"
+msgstr "Comptes bloquejats"
 
 #: app/templates/admin_blocks.html:25
 msgid "No blocked accounts."
-msgstr "Cap compte blocat."
+msgstr "Cap compte bloquejat."
 
 #: app/templates/admin_blocks.html:32
 msgid "Block activities"
-msgstr "Activitats de blocatge"
+msgstr "Activitats de bloqueig"
 
 #: app/templates/admin_direct_messages.html:6
 #, python-format
@@ -200,7 +200,7 @@ msgstr "Amb %(actors)s"
 #: app/templates/admin_edit_history.html:4
 #, python-format
 msgid "%(name)s - Edit history"
-msgstr "%(name)s - Historial d'edició"
+msgstr "%(name)s - Historial d’edició"
 
 #: app/templates/admin_edit_history.html:11
 msgid "Current version"
@@ -212,7 +212,7 @@ msgstr "Data desconeguda"
 
 #: app/templates/admin_edit_history.html:29
 msgid "Edit history"
-msgstr "Historial d'edició"
+msgstr "Historial d’edició"
 
 #: app/templates/admin_edit_history.html:31
 msgid "Back to post"
@@ -220,7 +220,7 @@ msgstr "Tornar a la publicació"
 
 #: app/templates/admin_edit_history.html:35
 msgid "This post has never been edited."
-msgstr "Aquesta publicació mai no s'ha editat."
+msgstr "Aquesta publicació mai no s’ha editat."
 
 #: app/templates/admin_edit_history.html:41
 msgid "Select two different revisions to compare."
@@ -236,8 +236,8 @@ msgid ""
 "One of these revisions has no saved Markdown source, so this diff is "
 "approximated from the rendered HTML."
 msgstr ""
-"Una d'aquestes revisions no té codi font Markdown desat, per la qual cosa"
-" aquesta comparació s'aproxima a partir de l'HTML renderitzat."
+"Una d’aquestes revisions no té codi font Markdown desat, per la qual cosa "
+"aquesta comparació s’aproxima a partir de l’HTML renderitzat."
 
 #: app/templates/admin_edit_history.html:53
 msgid ""
@@ -259,11 +259,11 @@ msgstr "Avís de contingut"
 
 #: app/templates/admin_edit_history.html:65
 msgid "Now marked as sensitive"
-msgstr "Ara marcat com a sensible"
+msgstr "Ara marcada com a sensible"
 
 #: app/templates/admin_edit_history.html:65
 msgid "No longer marked as sensitive"
-msgstr "Ja no marcat com a sensible"
+msgstr "Ja no està marcada com a sensible"
 
 #: app/templates/admin_edit_history.html:71
 msgid "No changes to the post body."
@@ -275,7 +275,7 @@ msgstr "Compara les revisions seleccionades"
 
 #: app/templates/admin_edit_history.html:83
 msgid "Compare from this revision"
-msgstr "Compara des d'aquesta revisió"
+msgstr "Compara des d’aquesta revisió"
 
 #: app/templates/admin_edit_history.html:84
 msgid "Compare to this revision"
@@ -306,8 +306,8 @@ msgstr "Contingut"
 #: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:94
 msgid "Markdown is supported. #hashtags, @mentions and :custom_emoji: work too."
 msgstr ""
-"El Markdown és compatible. Les #etiquetes, @mencions i "
-":emojis_personalitzats: també funcionen."
+"S’admet Markdown. També funcionen les #etiquetes, les @mencions i els "
+":emojis_personalitzats:."
 
 #: app/templates/admin_edit_text.html:55 app/templates/admin_new.html:126
 msgid "will mark the post as sensitive"
@@ -319,7 +319,7 @@ msgstr "Més opcions"
 
 #: app/templates/admin_edit_text.html:62 app/templates/admin_new.html:133
 msgid "URL alias"
-msgstr "Àlies d'URL"
+msgstr "Àlies d’URL"
 
 #: app/templates/admin_edit_text.html:63 app/templates/admin_new.html:134
 msgid "optional"
@@ -328,12 +328,12 @@ msgstr "opcional"
 #: app/templates/admin_edit_text.html:64 app/templates/admin_new.html:135
 msgid "A short custom URL for this post, instead of its permalink."
 msgstr ""
-"Un URL personalitzat i curt per a aquesta publicació, en lloc del seu "
-"enllaç permanent."
+"Un URL curt personalitzat per a aquesta publicació, en lloc del seu enllaç "
+"permanent."
 
 #: app/templates/admin_edit_text.html:64
 msgid "Leave empty to remove the alias."
-msgstr "Deixeu-ho buit per eliminar l'àlies."
+msgstr "Deixeu-ho buit per eliminar l’àlies."
 
 #: app/templates/admin_edit_text.html:67
 msgid "Permalink:"
@@ -350,7 +350,7 @@ msgstr "opcional, p. ex. %(lang)s"
 
 #: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
 msgid "BCP 47 language code, e.g. en or pt-BR"
-msgstr "codi d'idioma BCP 47, p. ex. en o pt-BR"
+msgstr "codi d’idioma BCP 47, p. ex. en o pt-BR"
 
 #: app/templates/admin_edit_text.html:77 app/templates/admin_new.html:144
 msgid "Mark attachment(s) as sensitive"
@@ -397,8 +397,8 @@ msgid ""
 " in an MP4 is the safest bet."
 msgstr ""
 "%(filename)s: aquest navegador no ha pogut reproduir el fitxer (còdec o "
-"contenidor no compatible) — és possible que es rebutgi en pujar-lo. "
-"L'opció més segura és tornar-lo a codificar com a H.264/AAC en un MP4."
+"contenidor no compatible) — és possible que es rebutgi en pujar-lo. L’opció "
+"més segura és tornar-lo a codificar com a H.264/AAC en un MP4."
 
 #: app/templates/admin_edit_text.html:114 app/templates/admin_new.html:156
 #, python-format
@@ -407,9 +407,9 @@ msgid ""
 "check isn't authoritative — it may still upload and play fine; the server"
 " has the final say)."
 msgstr ""
-"%(filename)s: no s'ha pogut generar una previsualització local en aquest "
-"navegador (aquesta comprovació no és definitiva — és possible que es pugi"
-" i es reprodueixi correctament; el servidor té la darrera paraula)."
+"%(filename)s: no s’ha pogut generar una previsualització local en aquest "
+"navegador (aquesta comprovació no és definitiva — és possible que es pugi i "
+"es reprodueixi correctament; el servidor té la darrera paraula)."
 
 #: app/templates/admin_edit_text.html:116 app/templates/admin_new.html:158
 #, python-format
@@ -423,11 +423,11 @@ msgstr "Envia"
 #: app/templates/admin_inbox.html:9
 #, python-format
 msgid "%(name)s - Inbox"
-msgstr "%(name)s - Safata d'entrada"
+msgstr "%(name)s - Safata d’entrada"
 
 #: app/templates/admin_inbox.html:14 app/templates/layout.html:33
 msgid "Inbox"
-msgstr "Safata d'entrada"
+msgstr "Safata d’entrada"
 
 #: app/templates/admin_inbox.html:22
 msgid "start following people in the lookup section"
@@ -464,9 +464,8 @@ msgid ""
 "Muting is local: nothing is sent to the muted account. Their posts stop "
 "showing up in the stream, and their notifications are hidden."
 msgstr ""
-"Silenciar és local: no s'envia res al compte silenciat. Les seves "
-"publicacions deixen d'aparèixer al flux i les seves notificacions "
-"s'amaguen."
+"Silenciar és local: no s’envia res al compte silenciat. Les seves "
+"publicacions deixen d’aparèixer al flux i les seves notificacions s’amaguen."
 
 #: app/templates/admin_new.html:8
 #, python-format
@@ -500,15 +499,15 @@ msgstr "Pregunta"
 
 #: app/templates/admin_new.html:44
 msgid "Public - sent to followers and visible on the homepage"
-msgstr "Públic - enviat als seguidors i visible a la pàgina d'inici"
+msgstr "Públic - enviat als seguidors i visible a la pàgina d’inici"
 
 #: app/templates/admin_new.html:45
 msgid "Unlisted - like public, but hidden from the homepage"
-msgstr "No llistat - com el públic, però amagat de la pàgina d'inici"
+msgstr "No llistat - com el públic, però amagat de la pàgina d’inici"
 
 #: app/templates/admin_new.html:46
 msgid "Followers only"
-msgstr "Seguidors"
+msgstr "Només seguidors"
 
 #: app/templates/admin_new.html:47
 msgid "Direct - only visible for mentioned actors"
@@ -524,7 +523,7 @@ msgstr "Ei!"
 
 #: app/templates/admin_new.html:100
 msgid "Poll type"
-msgstr "Tipus d'enquesta"
+msgstr "Tipus d’enquesta"
 
 #: app/templates/admin_new.html:102
 msgid "single choice"
@@ -536,27 +535,27 @@ msgstr "opcions múltiples"
 
 #: app/templates/admin_new.html:107
 msgid "Poll duration"
-msgstr "Durada de l'enquesta"
+msgstr "Durada de l’enquesta"
 
 #: app/templates/admin_new.html:109
 msgid "ends in 5 minutes"
-msgstr "acaba d'aquí a 5 minuts"
+msgstr "acaba d’aquí a 5 minuts"
 
 #: app/templates/admin_new.html:110
 msgid "ends in 30 minutes"
-msgstr "acaba d'aquí a 30 minuts"
+msgstr "acaba d’aquí a 30 minuts"
 
 #: app/templates/admin_new.html:111
 msgid "ends in 1 hour"
-msgstr "acaba d'aquí a 1 hora"
+msgstr "acaba d’aquí a 1 hora"
 
 #: app/templates/admin_new.html:112
 msgid "ends in 6 hours"
-msgstr "acaba d'aquí a 6 hores"
+msgstr "acaba d’aquí a 6 hores"
 
 #: app/templates/admin_new.html:113
 msgid "ends in 1 day"
-msgstr "acaba d'aquí a 1 dia"
+msgstr "acaba d’aquí a 1 dia"
 
 #: app/templates/admin_new.html:118
 #, python-format
@@ -599,7 +598,7 @@ msgstr "Heu seguit"
 #: app/templates/admin_profile.html:32
 #: app/templates/components/pagination.html:4
 msgid "See more"
-msgstr "Veure'n més"
+msgstr "Veure’n més"
 
 #: app/templates/admin_stream.html:11 app/templates/layout.html:32
 msgid "Stream"
@@ -620,7 +619,7 @@ msgstr "Següent"
 
 #: app/templates/custom_page.html:10 app/templates/index.html:11
 msgid "ActivityPub profile"
-msgstr "Perfil d'ActivityPub"
+msgstr "Perfil d’ActivityPub"
 
 #: app/templates/custom_page.html:13 app/templates/index.html:6
 #: app/templates/index.html:14 app/templates/layout.html:9
@@ -632,7 +631,7 @@ msgstr "Microblog de %(name)s"
 
 #: app/templates/custom_page.html:14 app/templates/index.html:15
 msgid "Homepage"
-msgstr "Pàgina d'inici"
+msgstr "Pàgina d’inici"
 
 #: app/templates/followers.html:5
 #, python-format
@@ -691,8 +690,8 @@ msgid ""
 "wants you to login%(as_who)s with the following redirect URI: "
 "<code>%(uri)s</code>."
 msgstr ""
-"vol que inicieu sessió%(as_who)s amb l'URI de redirecció següent: "
-"<code>%(uri)s</code>."
+"vol que inicieu sessió%(as_who)s amb l’URI de redirecció següent: <code>%"
+"(uri)s</code>."
 
 #: app/templates/indieauth_flow.html:30
 msgid "Scopes"
@@ -704,7 +703,7 @@ msgstr "inicia sessió"
 
 #: app/templates/layout.html:20
 msgid "Skip to content"
-msgstr "Vés al contingut"
+msgstr "Ves al contingut"
 
 #: app/templates/layout.html:28
 msgid "Admin"
@@ -736,11 +735,11 @@ msgstr "Cerca"
 
 #: app/templates/layout.html:37
 msgid "Bookmarks"
-msgstr "Preferits"
+msgstr "Marcadors"
 
 #: app/templates/layout.html:38
 msgid "Blocks"
-msgstr "Blocats"
+msgstr "Bloquejats"
 
 #: app/templates/layout.html:39
 msgid "Mutes"
@@ -761,7 +760,7 @@ msgstr "Inici de sessió"
 
 #: app/templates/login.html:12
 msgid "Too many failed login attempts. Try again later."
-msgstr "Massa intents d'inici de sessió fallits. Torneu-ho a provar més tard."
+msgstr "Massa intents d’inici de sessió fallits. Torneu-ho a provar més tard."
 
 #: app/templates/login.html:14
 msgid "Invalid password."
@@ -776,28 +775,29 @@ msgid ""
 "Interact with an ActivityPub object via its URL or look for a user using "
 "<i>@user@domain.tld</i>"
 msgstr ""
-"Interaccioneu amb un objecte d'ActivityPub mitjançant el seu URL o "
-"cerqueu un usuari amb <i>@usuari@domini.tld</i>"
+"Interaccioneu amb un objecte d’ActivityPub mitjançant el seu URL o cerqueu "
+"un usuari amb <i>@usuari@domini.tld</i>"
 
 #: app/templates/lookup.html:17
 msgid "URL or fediverse handle"
-msgstr "URL o identificador del Fediverse"
+msgstr "URL o identificador del Fedivers"
 
 #: app/templates/lookup.html:31
 msgid "The remote object is unavailable."
-msgstr "L'objecte remot no està disponible."
+msgstr "L’objecte remot no està disponible."
 
 #: app/templates/lookup.html:33
 msgid "Missing permissions to fetch the remote object."
-msgstr "Falten permisos per obtenir l'objecte remot."
+msgstr "Falten permisos per obtenir l’objecte remot."
 
 #: app/templates/lookup.html:35
 msgid "Lookup timed out, please try refreshing the page."
-msgstr "La cerca ha esgotat el temps d'espera; torneu a carregar la pàgina."
+msgstr "La cerca ha esgotat el temps d’espera; torneu a carregar la pàgina."
 
 #: app/templates/lookup.html:37
 msgid "This is not a URL or a fediverse handle (@user@domain.tld)."
-msgstr "Això no és un URL ni un identificador del fedivers (@usuari@domini.tld)."
+msgstr ""
+"Això no és un URL ni un identificador del Fedivers (@usuari@domini.tld)."
 
 #: app/templates/lookup.html:39
 msgid "Unexpected error, please check the logs and report an issue if needed."
@@ -826,19 +826,19 @@ msgstr "ha rebutjat la vostra sol·licitud de seguiment"
 
 #: app/templates/components/actor.html:64 app/templates/notifications.html:34
 msgid "blocked you"
-msgstr "us ha blocat"
+msgstr "us ha bloquejat"
 
 #: app/templates/notifications.html:37
 msgid "unblocked you"
-msgstr "us ha desblocat"
+msgstr "us ha desbloquejat"
 
 #: app/templates/notifications.html:40
 msgid "was blocked"
-msgstr "ha estat blocat"
+msgstr "ha estat bloquejat"
 
 #: app/templates/notifications.html:43
 msgid "was unblocked"
-msgstr "ha estat desblocat"
+msgstr "ha estat desbloquejat"
 
 #: app/templates/notifications.html:46
 msgid "asked to quote a post"
@@ -854,7 +854,7 @@ msgstr "ha enviat una denúncia"
 
 #: app/templates/notifications.html:76
 msgid "has moved to"
-msgstr "s'ha traslladat a"
+msgstr "s’ha traslladat a"
 
 #: app/templates/notifications.html:83
 msgid "liked a post"
@@ -888,7 +888,7 @@ msgstr "webmention actualitzada de %(source)s"
 
 #: app/templates/notifications.html:114
 msgid "published a new post"
-msgstr "ha publicat una entrada nova"
+msgstr "ha fet una publicació nova"
 
 #: app/templates/notifications.html:117
 msgid "edited a post"
@@ -948,8 +948,8 @@ msgid ""
 "follow\n"
 "me to receive my posts on your home feed."
 msgstr ""
-"Si teniu un compte d'ActivityPub (p. ex. Mastodon, Pleroma...), podeu "
-"seguir-me\n"
+"Si teniu un compte d’ActivityPub (p. ex. Mastodon, Pleroma...), podeu seguir-"
+"me\n"
 "per rebre les meves publicacions al vostre flux principal."
 
 #: app/templates/remote_follow.html:19 app/templates/remote_interact.html:22
@@ -1026,11 +1026,11 @@ msgstr "Ubicació"
 
 #: app/templates/utils.html:164
 msgid "show more"
-msgstr "mostra'n més"
+msgstr "mostra’n més"
 
 #: app/templates/utils.html:164
 msgid "show less"
-msgstr "mostra'n menys"
+msgstr "mostra’n menys"
 
 #: app/templates/utils.html:195
 msgid "you voted for this answer"
@@ -1066,8 +1066,8 @@ msgstr[1] "%(count)s votants"
 #, python-format
 msgid "<strong>%(count)s</strong> like"
 msgid_plural "<strong>%(count)s</strong> likes"
-msgstr[0] "<strong>%(count)s</strong> agradament"
-msgstr[1] "<strong>%(count)s</strong> agradaments"
+msgstr[0] "<strong>%(count)s</strong> m’agrada"
+msgstr[1] "<strong>%(count)s</strong> m’agrada"
 
 #: app/templates/utils.html:281
 #, python-format
@@ -1092,7 +1092,7 @@ msgstr[1] "<strong>%(count)s</strong> respostes"
 
 #: app/templates/utils.html:341
 msgid "unlike"
-msgstr "ja no m'agrada"
+msgstr "ja no m’agrada"
 
 #: app/templates/utils.html:358
 msgid "unshare"
@@ -1100,7 +1100,7 @@ msgstr "deixa de compartir"
 
 #: app/templates/utils.html:402
 msgid "Likes"
-msgstr "M'agrada"
+msgstr "M’agrada"
 
 #: app/templates/utils.html:411 app/templates/utils.html:428
 #, python-format
@@ -1144,11 +1144,11 @@ msgstr "us segueix"
 #: app/templates/components/actor.html:95
 #, python-format
 msgid "has moved to %(target)s"
-msgstr "s'ha traslladat a %(target)s"
+msgstr "s’ha traslladat a %(target)s"
 
 #: app/templates/components/actor.html:99
 msgid "blocked"
-msgstr "blocat"
+msgstr "bloquejat"
 
 #: app/templates/components/actor.html:106
 #, python-format
@@ -1173,11 +1173,11 @@ msgstr "perfil remot"
 
 #: app/templates/components/admin_buttons.html:8
 msgid "block"
-msgstr "bloca"
+msgstr "bloqueja"
 
 #: app/templates/components/admin_buttons.html:17
 msgid "unblock"
-msgstr "desbloca"
+msgstr "desbloqueja"
 
 #: app/templates/components/admin_buttons.html:26
 msgid "mute"
@@ -1197,7 +1197,7 @@ msgstr "mostra les comparticions"
 
 #: app/templates/components/admin_buttons.html:62
 msgid "notify on new posts"
-msgstr "notifica'm les publicacions noves"
+msgstr "notifica’m les publicacions noves"
 
 #: app/templates/components/admin_buttons.html:71
 msgid "don't notify on new posts"
@@ -1225,15 +1225,15 @@ msgstr "revoca la citació"
 
 #: app/templates/components/admin_buttons.html:134
 msgid "like"
-msgstr "m'agrada"
+msgstr "m’agrada"
 
 #: app/templates/components/admin_buttons.html:143
 msgid "bookmark"
-msgstr "afegeix a preferits"
+msgstr "afegeix als marcadors"
 
 #: app/templates/components/admin_buttons.html:152
 msgid "unbookmark"
-msgstr "treu de preferits"
+msgstr "treu dels marcadors"
 
 #: app/templates/components/admin_buttons.html:161
 msgid "pin"
@@ -1256,8 +1256,8 @@ msgid ""
 "Do you really want to delete this object? A Delete will be sent to the "
 "other servers that have it."
 msgstr ""
-"Segur que voleu suprimir aquest objecte? S'enviarà una supressió (Delete)"
-" als altres servidors que el tinguin."
+"Segur que voleu suprimir aquest objecte? S’enviarà una supressió (Delete) "
+"als altres servidors que el tinguin."
 
 #: app/templates/components/admin_buttons.html:190
 msgid "delete"
@@ -1268,7 +1268,7 @@ msgid ""
 "Do you really want to delete this object? It will only be removed from "
 "this instance."
 msgstr ""
-"Segur que voleu suprimir aquest objecte? Només se suprimirà d'aquesta "
+"Segur que voleu suprimir aquest objecte? Només se suprimirà d’aquesta "
 "instància."
 
 #: app/templates/components/admin_buttons.html:199
@@ -1281,8 +1281,8 @@ msgid ""
 "Do you really want to delete this webmention? It will only be removed "
 "from this instance."
 msgstr ""
-"Segur que voleu suprimir aquesta webmention? Només se suprimirà d'aquesta"
-" instància."
+"Segur que voleu suprimir aquesta webmention? Només se suprimirà d’aquesta "
+"instància."
 
 #: app/templates/components/admin_buttons.html:217
 msgid "share"
@@ -1338,7 +1338,7 @@ msgstr "Pàgina"
 
 #: app/templates/components/filters.html:22
 msgid "Like"
-msgstr "M'agrada"
+msgstr "M’agrada"
 
 #: app/templates/components/filters.html:22
 msgid "Announce"
@@ -1396,7 +1396,7 @@ msgstr "element de la llista"
 
 #: app/templates/components/markdown_bar.html:17
 msgid "Bulleted list"
-msgstr "Llista amb pics"
+msgstr "Llista amb vinyetes"
 
 #: app/templates/components/markdown_bar.html:18
 msgid "Numbered list"
@@ -1417,7 +1417,7 @@ msgstr "Bloc de codi"
 
 #: app/templates/components/markdown_bar.html:21
 msgid "link text"
-msgstr "text de l'enllaç"
+msgstr "text de l’enllaç"
 
 #: app/templates/components/markdown_bar.html:21
 #: app/templates/components/markdown_bar.html:35
@@ -1497,9 +1497,8 @@ msgid ""
 "Not supported: task lists (- [ ]) and footnotes ([^1]). Raw HTML is "
 "filtered down to a small set of tags."
 msgstr ""
-"No compatible: llistes de tasques (- [ ]) i notes al peu ([^1]). L'HTML "
-"en brut es filtra a un conjunt reduït d'etiquetes."
+"No compatible: llistes de tasques (- [ ]) i notes al peu ([^1]). L’HTML en "
+"brut es filtra a un conjunt reduït d’etiquetes."
 
 #~ msgid "%(name)s - New Post"
 #~ msgstr "%(name)s - Publicació nova"
-
