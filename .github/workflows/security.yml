@@ -32,12 +32,12 @@ jobs:
               uses: docker/setup-buildx-action@v4.4.1
 
             - name: Build Docker image
-              run: docker build  --target prod -t bca-website:ci .
+              run: docker build --target production -t microblogpub:ci .
 
             - name: Run Trivy vulnerability scanner
-              uses: aquasecurity/trivy-action@master
+              uses: aquasecurity/trivy-action@v0.36.0
               with:
-                  image-ref: bca-website:ci
+                  image-ref: microblogpub:ci
                   format: "template"
                   template: "@/contrib/sarif.tpl"
                   output: "trivy-results.sarif"
@@ -59,4 +59,4 @@ jobs:
             - name: Run Bandit and upload results to GitHub Security tab
               uses: PyCQA/bandit-action@v1
               with:
-                  exclude: ".git,./scripts,__pycache__,**/test*.py"
+                  exclude: ".git,.venv,data,tmp,alembic,tests,activitypub/tests,__pycache__"
