@@ -4742,6 +4742,12 @@ async def get_replies_tree(
             .unique()
             .all()
         )
+    # The caller's ACL already allowed the requested object (e.g. a read token
+    # or a follower's signature on a private post), even when the visibility
+    # filter above, which only knows about the admin session, drops it.
+    if not any(node.ap_id == requested_object.ap_id for node in tree_nodes):
+        tree_nodes.append(requested_object)
+
     nodes_by_in_reply_to = defaultdict(list)
     for node in tree_nodes:
         nodes_by_in_reply_to[node.in_reply_to].append(node)

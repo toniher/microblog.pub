@@ -5,6 +5,7 @@ from unittest import mock
 import pytest
 import respx
 from fastapi.testclient import TestClient
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Session
 
 import activitypub.models
@@ -823,3 +824,45 @@ def test_c2s_inbox__pages_without_overlap(
 
     ids = [o["id"] for o in first["orderedItems"] + second["orderedItems"]]
     assert len(set(ids)) == 21
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "visibility", [ap.VisibilityEnum.DIRECT, ap.VisibilityEnum.FOLLOWERS_ONLY]
+)
+async def test_private_post_html_page_with_read_token(
+    client: TestClient, async_db_session: AsyncSession, visibility: ap.VisibilityEnum
+) -> None:
+    """The ACL lets a read token see a private post; its thread used to drop
+    it (visibility filtered on the admin session only) and crash on an empty
+    tree."""
+    from activitypub import boxes
+    from activitypub.ap_object import ObjectType
+    from app import models
+
+    _, obj = await boxes.send_create(
+        async_db_session,
+        ObjectType.NOTE.value,
+        "secret",
+        uploads=[],
+        in_reply_to=None,
+        visibility=visibility,
+    )
+    async_db_session.add(
+        models.IndieAuthAccessToken(
+            access_token="html-read-token",
+            refresh_token=None,
+            expires_in=3600,
+            scope="read",
+        )
+    )
+    await async_db_session.commit()
+    path = obj.ap_id.removeprefix(config.BASE_URL)
+
+    response = client.get(
+        path, headers={"Authorization": "Bearer html-read-token", "Accept": "text/html"}
+    )
+
+    assert response.status_code == 200
+    assert "secret" in response.text
+    assert client.get(path, headers={"Accept": "text/html"}).status_code == 404
