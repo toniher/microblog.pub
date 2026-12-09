@@ -205,3 +205,65 @@ async def test_http_client__connect_uses_the_validated_address(
 
     # connected by IP (never the hostname), falling back to the next address
     assert connected == ["2606:2800::1", "93.184.216.34"]
+
+
+@pytest.mark.asyncio
+async def test_request_bounded_returns_a_usable_response(
+    respx_mock: MockRouter,
+) -> None:
+    import gzip
+
+    url = "https://example.com/obj"
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(
+            200,
+            content=gzip.compress(b'{"a": 1}'),
+            headers={"content-encoding": "gzip", "content-type": "application/json"},
+        )
+    )
+    resp = await http_client.request_bounded(
+        http_client.get_client(), "GET", url, max_bytes=1024
+    )
+    resp.raise_for_status()
+    assert resp.json() == {"a": 1}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("compressed", [False, True])
+async def test_request_bounded_rejects_oversized_bodies(
+    respx_mock: MockRouter, compressed: bool
+) -> None:
+    import gzip
+
+    url = "https://example.com/big"
+    body = b"\0" * (1024 * 1024)
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(
+            200,
+            content=gzip.compress(body) if compressed else body,
+            headers={"content-encoding": "gzip"} if compressed else {},
+        )
+    )
+    with pytest.raises(http_client.ResponseTooLarge):
+        await http_client.request_bounded(
+            http_client.get_client(), "GET", url, max_bytes=64 * 1024
+        )
+    resp = await http_client.request_bounded(
+        http_client.get_client(), "GET", url, max_bytes=100, truncate=True
+    )
+    assert resp.content == b"\0" * 100
+
+
+@pytest.mark.asyncio
+async def test_ap_fetch_is_size_bounded(
+    respx_mock: MockRouter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from activitypub import activitypub as ap
+
+    monkeypatch.setattr(ap, "_MAX_FETCH_BYTES", 1024)
+    url = "https://example.com/actor"
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(200, json={"id": url, "pad": "x" * 4096})
+    )
+    with pytest.raises(http_client.ResponseTooLarge):
+        await ap.fetch(url, disable_httpsig=True)

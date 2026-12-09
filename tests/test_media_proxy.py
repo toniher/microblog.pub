@@ -320,3 +320,26 @@ def test_proxy_media_resized_varies_on_accept(
         response = client.get(path, headers={"Accept": accept})
         assert response.status_code == 200
         assert "Accept" in response.headers["vary"].split(", ")
+
+
+def test_proxy_media_resized_caps_the_buffered_source(
+    client: TestClient, respx_mock, monkeypatch
+) -> None:
+    import gzip
+
+    import httpx
+
+    from app import main
+
+    monkeypatch.setattr(main, "_MAX_RESIZE_SOURCE_BYTES", 64 * 1024)
+    url = "https://example.com/bomb.png"
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(
+            200,
+            content=gzip.compress(b"\0" * (1024 * 1024)),
+            headers={"content-type": "image/png", "content-encoding": "gzip"},
+        )
+    )
+    path = media.resized_media_url(url, 50).removeprefix(config.BASE_URL)
+
+    assert client.get(path).status_code == 413

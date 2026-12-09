@@ -9,6 +9,10 @@ from app import config
 from app import http_client
 from app.utils.url import check_url_async
 
+# Reachable anonymously (remote follow/interaction forms) with a host of the
+# caller's choosing; real host-meta/WebFinger documents are a few KiB.
+_MAX_WEBFINGER_BYTES = 256 * 1024
+
 
 async def get_webfinger_via_host_meta(host: str) -> str | None:
     resp: httpx.Response | None = None
@@ -18,8 +22,11 @@ async def get_webfinger_via_host_meta(host: str) -> str | None:
         try:
             url = f"{proto}://{host}/.well-known/host-meta"
             await check_url_async(url)
-            resp = await client.get(
+            resp = await http_client.request_bounded(
+                client,
+                "GET",
                 url,
+                max_bytes=_MAX_WEBFINGER_BYTES,
                 headers={
                     "User-Agent": config.USER_AGENT,
                 },
@@ -90,8 +97,11 @@ async def webfinger(
     for i, url in enumerate(urls):
         try:
             await check_url_async(url)
-            resp = await client.get(
+            resp = await http_client.request_bounded(
+                client,
+                "GET",
                 url,
+                max_bytes=_MAX_WEBFINGER_BYTES,
                 params={"resource": resource},
                 headers={
                     "User-Agent": config.USER_AGENT,

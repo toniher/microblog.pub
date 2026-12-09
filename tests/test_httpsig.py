@@ -293,3 +293,17 @@ async def test_httpsig_checker__rejects_key_naming_foreign_owner(
             auth=httpsig.HTTPXSigAuth(k),  # type: ignore
         )
     assert response.status_code == 401
+
+
+def test_inbox_rejects_oversized_bodies() -> None:
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/inbox",
+            content=b"{" + b" " * (httpsig.MAX_INBOX_BODY_BYTES + 1) + b"}",
+            headers={"Content-Type": ap.AP_CONTENT_TYPE},
+        )
+    assert response.status_code == 413

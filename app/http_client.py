@@ -163,3 +163,64 @@ async def aclose_all() -> None:
             except Exception:  # noqa: BLE001
                 pass
         registry.clear()
+
+
+class ResponseTooLarge(httpx.HTTPError):
+    """A remote response body went over the caller's byte limit."""
+
+
+# Headers that describe the wire encoding of a body we have already decoded.
+_WIRE_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
+
+
+async def read_bounded(
+    resp: httpx.Response, max_bytes: int, truncate: bool = False
+) -> bytes:
+    """Read a streamed response, counting *decoded* bytes so a small gzip bomb
+    is stopped too. Over the limit: raise, or keep the first `max_bytes`."""
+    declared = resp.headers.get("content-length", "")
+    if not truncate and declared.isdigit() and int(declared) > max_bytes:
+        raise ResponseTooLarge(f"{resp.url} declares {declared} bytes")
+    body = bytearray()
+    async for chunk in resp.aiter_bytes():
+        body += chunk
+        if len(body) > max_bytes:
+            if not truncate:
+                raise ResponseTooLarge(f"{resp.url} is over {max_bytes} bytes")
+            del body[max_bytes:]
+            break
+    return bytes(body)
+
+
+async def request_bounded(
+    client: httpx.AsyncClient,
+    method: str,
+    url: str,
+    *,
+    max_bytes: int,
+    truncate: bool = False,
+    total_timeout: float = 60.0,
+    **kwargs: Any,
+) -> httpx.Response:
+    """`client.request()` with a cap on the body size and on the total time
+    (httpx timeouts are per read, so a slow trickle never trips them).
+
+    Returns a fully read response usable like a normal one (`.json()`,
+    `.text`, `raise_for_status()`)."""
+    try:
+        async with asyncio.timeout(total_timeout):
+            async with client.stream(method, url, **kwargs) as resp:
+                body = await read_bounded(resp, max_bytes, truncate)
+    except TimeoutError as exc:
+        raise httpx.ReadTimeout(f"{url} took over {total_timeout}s") from exc
+
+    buffered = httpx.Response(
+        resp.status_code,
+        headers=[
+            (k, v) for k, v in resp.headers.multi_items() if k not in _WIRE_HEADERS
+        ],
+        content=body,
+        request=resp.request,
+    )
+    buffered.history = resp.history
+    return buffered

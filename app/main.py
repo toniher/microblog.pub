@@ -1860,6 +1860,9 @@ def _resize_image(
     return resized_content, resized_mimetype
 
 
+_MAX_RESIZE_SOURCE_BYTES = 20 * 1024 * 1024
+
+
 @app.get("/proxy/media/{exp}/{sig}/{encoded_url}/{size}")
 async def serve_proxy_media_resized(
     request: Request,
@@ -1893,14 +1896,24 @@ async def serve_proxy_media_resized(
         )
 
     proxy_resp = await _proxy_get(
-        http_client.get_proxy_client(), request, url, stream=False
+        http_client.get_proxy_client(), request, url, stream=True
     )
-    if proxy_resp.status_code >= 300:
-        logger.info(f"failed to proxy {url}, got {proxy_resp.status_code}")
+    try:
+        if proxy_resp.status_code >= 300:
+            logger.info(f"failed to proxy {url}, got {proxy_resp.status_code}")
+            return PlainTextResponse(
+                status_code=proxy_resp.status_code,
+            )
+        # Buffered for Pillow, so capped (decoded bytes, gzip included).
+        async with asyncio.timeout(60):
+            content = await http_client.read_bounded(
+                proxy_resp, _MAX_RESIZE_SOURCE_BYTES
+            )
+    except (http_client.ResponseTooLarge, TimeoutError):
+        logger.info(f"Not resizing {url}: too large or too slow")
+        return PlainTextResponse(status_code=413)
+    finally:
         await proxy_resp.aclose()
-        return PlainTextResponse(
-            status_code=proxy_resp.status_code,
-        )
 
     # Filter the headers
     proxy_resp_headers = _add_cache_control(
@@ -1921,7 +1934,7 @@ async def serve_proxy_media_resized(
 
     try:
         resized_content, resized_mimetype = await asyncio.to_thread(
-            _resize_image, proxy_resp.content, size, is_webp_supported
+            _resize_image, content, size, is_webp_supported
         )
         # Only cache images < 1MB
         if len(resized_content) < 2**20:
@@ -1944,7 +1957,7 @@ async def serve_proxy_media_resized(
             proxy_resp.headers.get("content-type")
         )
         return PlainTextResponse(
-            proxy_resp.content,
+            content,
             media_type=media_type,
             headers=proxy_resp_headers | safe_headers,
         )

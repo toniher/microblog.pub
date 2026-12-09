@@ -374,7 +374,8 @@ server {
     # nginx's own cap needs to be at or above the app-level upload limits
     # (max_image_upload_size/max_video_upload_size in data/profile.toml,
     # 10 MiB/40 MiB by default). Otherwise nginx rejects a large-but-valid
-    # upload before the app ever sees it.
+    # upload before the app ever sees it. Federation traffic doesn't need
+    # it: the app refuses `/inbox` bodies over 2 MiB on its own.
     client_max_body_size 4G;
 
     location / {

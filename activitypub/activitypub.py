@@ -233,6 +233,13 @@ class NotAnObjectError(Exception):
         self.resp = resp
 
 
+# Reachable before any signature check (the signer's key is fetched first), so
+# the remote side must not choose how much we buffer.
+_MAX_FETCH_BYTES = 5 * 1024 * 1024
+# Only kept for `OutgoingActivity.last_response`.
+_MAX_POST_RESPONSE_BYTES = 4096
+
+
 async def fetch(
     url: str,
     params: dict[str, Any] | None = None,
@@ -241,8 +248,11 @@ async def fetch(
     logger.info(f"Fetching {url} ({params=})")
     await check_url_async(url)
 
-    resp = await http_client.get_client().get(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "GET",
         url,
+        max_bytes=_MAX_FETCH_BYTES,
         headers={
             "User-Agent": config.USER_AGENT,
             "Accept": config.AP_CONTENT_TYPE,
@@ -465,8 +475,12 @@ async def post(url: str, payload: dict[str, Any]) -> httpx.Response:
     logger.info(f"Posting {url} ({payload.get('type')} {payload.get('id')})")
     await check_url_async(url)
 
-    resp = await http_client.get_client().post(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "POST",
         url,
+        max_bytes=_MAX_POST_RESPONSE_BYTES,
+        truncate=True,
         headers={
             "User-Agent": config.USER_AGENT,
             "Content-Type": config.AP_CONTENT_TYPE,
