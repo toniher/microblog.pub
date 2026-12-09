@@ -11,6 +11,16 @@ def parse_isoformat(isodate: str) -> datetime:
     return isoparse(isodate).astimezone(timezone.utc)
 
 
+def safe_parse_isoformat(isodate: object) -> datetime | None:
+    """`parse_isoformat` for remote-controlled values: None instead of raising."""
+    if not isinstance(isodate, str):
+        return None
+    try:
+        return parse_isoformat(isodate)
+    except (ValueError, OverflowError):
+        return None
+
+
 def now() -> datetime:
     return datetime.now(timezone.utc)
 

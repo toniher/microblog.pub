@@ -31,6 +31,7 @@ from activitypub.actor import LOCAL_ACTOR
 from activitypub.actor import Actor as BaseActor
 from activitypub.ap_object import Attachment
 from activitypub.ap_object import Object as APObjectView
+from activitypub.ap_object import poll_item_votes
 from activitypub.boxes import AnyboxObject
 from activitypub.boxes import get_anybox_object_by_ap_id
 from activitypub.boxes import get_anybox_objects_by_ap_ids
@@ -41,7 +42,7 @@ from app import scheduled_statuses
 from app.database import AsyncSession
 from app.mastodon import ids
 from app.media import proxied_media_url
-from app.utils.datetime import parse_isoformat
+from app.utils.datetime import safe_parse_isoformat
 
 # Sentinel distinguishing "no override" from "override to None" in
 # serialize_media_attachment's `description` param.
@@ -681,7 +682,7 @@ def serialize_poll(obj: AnyboxObject, status_id: str) -> dict | None:
     options = [
         {
             "title": item.get("name", ""),
-            "votes_count": item.get("replies", {}).get("totalItems", 0),
+            "votes_count": poll_item_votes(item),
         }
         for item in obj.poll_items
     ]
@@ -1030,7 +1031,8 @@ async def serialize_status(
     # for our own statuses, or an incoming Update activity for a cached remote
     # one) — absent on every freshly-created object.
     updated_raw = obj.ap_object.get("updated")
-    edited_at = format_datetime(parse_isoformat(updated_raw)) if updated_raw else None
+    edited = safe_parse_isoformat(updated_raw)
+    edited_at = format_datetime(edited) if edited else None
 
     return {
         "id": status_id,
@@ -1104,9 +1106,7 @@ def serialize_status_edit(
     quote: dict | None = None,
 ) -> dict:
     snapshot = _RevisionSnapshot(ap_object, actor)
-    created_at = (
-        parse_isoformat(created_at_raw) if created_at_raw else _FALLBACK_CREATED_AT
-    )
+    created_at = safe_parse_isoformat(created_at_raw) or _FALLBACK_CREATED_AT
 
     return {
         "content": _as_str(snapshot.content),

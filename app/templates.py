@@ -30,6 +30,7 @@ from activitypub import activitypub as ap
 from activitypub.actor import LOCAL_ACTOR
 from activitypub.ap_object import Attachment
 from activitypub.ap_object import Object
+from activitypub.ap_object import poll_item_votes
 from app import config
 from app import i18n
 from app import models
@@ -48,6 +49,7 @@ from app.utils import privacy_replace
 from app.utils.datetime import now
 from app.utils.highlight import HIGHLIGHT_CSS
 from app.utils.highlight import highlight
+from app.utils.url import is_local_url
 
 _templates = Jinja2Templates(
     directory=["data/templates", "app/templates"],  # type: ignore  # bad typing
@@ -108,7 +110,7 @@ def is_current_user_admin(request: Request) -> bool:
         except Exception:
             logger.exception("Failed to validate session timeout")
         else:
-            is_admin = loaded_session.get("is_logged_in")
+            is_admin = config.is_admin_session(loaded_session)
 
     return is_admin
 
@@ -394,8 +396,9 @@ _CLEAN_HTML_CACHE: MutableMapping[tuple, str] = LRUCache(
 def _clean_html(html: str, note: Object) -> str:
     """Memoized: the same notes and actors render on every page view, and
     each pass is several html5lib parses (bleach, highlight, ...)."""
-    if html is None:
-        logger.error(f"{html=} for {note.ap_id}/{note.ap_object}")
+    if not isinstance(html, str):  # remote-controlled (poll names, summaries...)
+        if html is not None:
+            logger.warning(f"Not rendering non-string HTML for {note.ap_id}")
         return ""
 
     emoji_key = []
@@ -410,8 +413,7 @@ def _clean_html(html: str, note: Object) -> str:
     # never outlive its signatures.
     key = (
         html,
-        note.ap_id.startswith(config.ID),
-        note.ap_id.startswith(BASE_URL),
+        is_local_url(note.ap_id),
         tuple(emoji_key),
         current_expiry(),
     )
@@ -434,14 +436,14 @@ def _clean_html_uncached(html: str, note: Object) -> str:
                 tags=ALLOWED_TAGS,
                 attributes=(
                     _allow_all_attributes
-                    if note.ap_id.startswith(config.ID)
+                    if is_local_url(note.ap_id)
                     else ALLOWED_ATTRIBUTES
                 ),
                 strip=True,
             ),
             note,
         ),
-        is_local=note.ap_id.startswith(BASE_URL),
+        is_local=is_local_url(note.ap_id),
     )
 
 
@@ -499,7 +501,7 @@ def _replace_custom_emojis(content: str, note: Object) -> str:
         if tag.get("type") == "Emoji":
             try:
                 idx[tag["name"]] = proxied_media_url(tag["icon"]["url"])
-            except KeyError:
+            except (KeyError, TypeError, AttributeError):
                 logger.warning(f"Failed to parse custom emoji {tag=}")
                 continue
 
@@ -538,15 +540,16 @@ def _emojify(text: str, is_local: bool) -> str:
 
 
 def _poll_item_pct(item: ap.RawObject, voters_count: int) -> int:
-    if voters_count == 0:
+    if not isinstance(voters_count, int) or voters_count <= 0:
         return 0
 
-    return int(item["replies"]["totalItems"] * 100 / voters_count)
+    return min(100, int(poll_item_votes(item) * 100 / voters_count))
 
 
 _templates.env.filters["domain"] = _filter_domain
 _templates.env.filters["media_proxy_url"] = _media_proxy_url
 _templates.env.filters["clean_html"] = _clean_html
+_templates.env.filters["poll_item_votes"] = poll_item_votes
 _templates.env.filters["clean_html_wm"] = _clean_html_wm
 _templates.env.filters["timeago"] = _timeago
 _templates.env.filters["format_date"] = _format_date

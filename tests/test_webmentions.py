@@ -190,3 +190,46 @@ async def test_fetch_link_info(respx_mock) -> None:
 
     links = await opengraph.fetch_link_info(urls, discover_webmentions=False)
     assert links["https://a.example/p"].webmention_endpoint is None
+
+
+def test_is_source_containing_target_compares_hrefs() -> None:
+    from app.webmentions import is_source_containing_target
+
+    target = "https://example.com/o/1"
+    html = '<a href="http://10.0.0.1/">x</a><a>y</a><a href="%s">z</a>' % target
+    assert is_source_containing_target(html, target)
+    assert not is_source_containing_target(html, target + "2")
+
+
+@pytest.mark.asyncio
+async def test_link_card_candidates_are_bounded(db: Session) -> None:
+    from activitypub.ap_object import RemoteObject
+    from app.utils import opengraph
+
+    actor = factories.RemoteActorFactory(
+        base_url="https://remote.example", username="u", public_key="pk"
+    )
+    links = "".join(f'<a href="https://site{i}.example/p">l</a>' for i in range(50))
+    ro = RemoteObject(
+        {
+            "id": "https://remote.example/o/1",
+            "type": "Note",
+            "attributedTo": actor.ap_id,
+            "content": links,
+        },
+        actor=actor,
+    )
+    checked: list[str] = []
+
+    async def fake_valid(url: str) -> bool:
+        checked.append(url)
+        return True
+
+    from app.database import async_session
+
+    with mock.patch.object(opengraph, "is_url_valid_async", new=fake_valid):
+        async with async_session() as db_session:
+            urls = await opengraph.external_urls(db_session, ro)
+
+    assert len(checked) == opengraph._MAX_LINK_CANDIDATES
+    assert urls == set(checked)

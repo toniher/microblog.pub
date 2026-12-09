@@ -233,6 +233,13 @@ class NotAnObjectError(Exception):
         self.resp = resp
 
 
+# Reachable before any signature check (the signer's key is fetched first), so
+# the remote side must not choose how much we buffer.
+_MAX_FETCH_BYTES = 5 * 1024 * 1024
+# Only kept for `OutgoingActivity.last_response`.
+_MAX_POST_RESPONSE_BYTES = 4096
+
+
 async def fetch(
     url: str,
     params: dict[str, Any] | None = None,
@@ -241,8 +248,11 @@ async def fetch(
     logger.info(f"Fetching {url} ({params=})")
     await check_url_async(url)
 
-    resp = await http_client.get_client().get(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "GET",
         url,
+        max_bytes=_MAX_FETCH_BYTES,
         headers={
             "User-Agent": config.USER_AGENT,
             "Accept": config.AP_CONTENT_TYPE,
@@ -269,6 +279,11 @@ async def fetch(
         return resp.json()
     except json.JSONDecodeError:
         raise NotAnObjectError(url, resp)
+
+
+# Pages followed per collection. Empty pages with a `next` link would otherwise
+# loop forever, since the item `limit` is never reached.
+_MAX_COLLECTION_PAGES = 10
 
 
 async def parse_collection(  # noqa: C901
@@ -319,6 +334,7 @@ async def parse_collection(  # noqa: C901
                     )
         return out
 
+    seen_pages = {url}
     while payload:
         if ap_type in ["CollectionPage", "OrderedCollectionPage"]:
             if "orderedItems" in payload:
@@ -328,6 +344,10 @@ async def parse_collection(  # noqa: C901
             n = payload.get("next")
             if n is None or (limit > 0 and len(out) >= limit):
                 break
+            if n in seen_pages or len(seen_pages) >= _MAX_COLLECTION_PAGES:
+                logger.warning(f"Stopped paging {url}: page limit or loop")
+                break
+            seen_pages.add(n)
             payload = await fetch(n)
         else:
             raise ValueError("unexpected activity type {}".format(payload["type"]))
@@ -455,8 +475,12 @@ async def post(url: str, payload: dict[str, Any]) -> httpx.Response:
     logger.info(f"Posting {url} ({payload.get('type')} {payload.get('id')})")
     await check_url_async(url)
 
-    resp = await http_client.get_client().post(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "POST",
         url,
+        max_bytes=_MAX_POST_RESPONSE_BYTES,
+        truncate=True,
         headers={
             "User-Agent": config.USER_AGENT,
             "Content-Type": config.AP_CONTENT_TYPE,

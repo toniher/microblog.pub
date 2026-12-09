@@ -75,33 +75,47 @@ async def external_urls(
         if isinstance(obj, dict) and obj.get("type") == "Link"
     ]
 
-    urls = set()
+    # Cheap checks first; then resolve at most a few hosts, concurrently: one
+    # serial DNS lookup per anchor let a single note stall the inbox worker.
+    cheap: list[str] = []
     for h in candidates:
-        if not isinstance(h, str):
+        if not isinstance(h, str) or h in tags_hrefs or h in cheap:
             continue
-
         try:
             ph = urlparse(h)
             mimetype, _ = mimetypes.guess_type(h)
-            if (
-                ph.scheme in {"http", "https"}
-                and ph.hostname != note_host
-                and await is_url_valid_async(h)
-                and (
-                    not mimetype
-                    or mimetype.split("/")[0] not in ["image", "video", "audio"]
-                )
-            ):
-                urls.add(h)
-        except Exception:
-            logger.exception(f"Failed to check {h}")
+        except ValueError:
+            continue
+        if (
+            ph.scheme in {"http", "https"}
+            and ph.hostname != note_host
+            and (
+                not mimetype
+                or mimetype.split("/")[0] not in ["image", "video", "audio"]
+            )
+        ):
+            cheap.append(h)
+    cheap = cheap[:_MAX_LINK_CANDIDATES]
 
-    return urls - tags_hrefs
+    valid = await asyncio.gather(
+        *(is_url_valid_async(h) for h in cheap), return_exceptions=True
+    )
+    return {h for h, ok in zip(cheap, valid) if ok is True}
+
+
+# Links per note checked (DNS) for a card.
+_MAX_LINK_CANDIDATES = 10
+# OpenGraph tags live in <head>: a truncated page still has them.
+_MAX_HTML_BYTES = 2 * 1024 * 1024
 
 
 async def _og_meta_from_url(url: str) -> OpenGraphMeta | None:
-    resp = await http_client.get_client().get(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "GET",
         url,
+        max_bytes=_MAX_HTML_BYTES,
+        truncate=True,
         headers={
             "User-Agent": config.USER_AGENT,
         },
@@ -130,8 +144,12 @@ class LinkInfo:
 
 
 async def _link_info(url: str, discover_webmentions: bool, scrape_og: bool) -> LinkInfo:
-    resp = await http_client.get_client().get(
+    resp = await http_client.request_bounded(
+        http_client.get_client(),
+        "GET",
         url,
+        max_bytes=_MAX_HTML_BYTES,
+        truncate=True,
         headers={
             "User-Agent": config.USER_AGENT,
         },

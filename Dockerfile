@@ -9,8 +9,9 @@ ENV PYTHONUNBUFFERED=1 \
 ENV PATH="$POETRY_HOME/bin:$VENV_PATH/bin:$PATH"
 
 FROM python-base AS builder-base
-RUN apt-get update
-RUN apt-get install -y --no-install-recommends curl build-essential gcc libffi-dev libssl-dev libxml2-dev libxslt1-dev zlib1g-dev libxslt-dev gcc libjpeg-dev zlib1g-dev libwebp-dev
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends curl build-essential libffi-dev libssl-dev libxml2-dev libxslt1-dev zlib1g-dev libxslt-dev libjpeg-dev libwebp-dev \
+  && rm -rf /var/lib/apt/lists/*
 # rustc is needed to compile Python packages
 RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
@@ -22,11 +23,14 @@ RUN poetry install --only main --compile
 RUN python -c "from sqlalchemy.util import has_compiled_ext; assert has_compiled_ext()"
 
 FROM python-base AS production
-RUN apt-get update
 # ffmpeg: optional at runtime (app.ffmpeg.is_available() fails open), but
 # bundled here so video/audio uploads get duration/poster/compatibility
 # checking out of the box. Adds ~250 MiB even with --no-install-recommends.
-RUN apt-get install -y --no-install-recommends libjpeg-dev libxslt1-dev libxml2-dev libxslt-dev ffmpeg
+# No -dev packages here: the lxml and Pillow wheels bundle their own native
+# libraries, and the headers (plus libc6-dev) only add CVEs to the image.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ffmpeg \
+  && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 1000 microblogpub \
   && useradd --uid 1000 --gid microblogpub --shell /bin/bash microblogpub
 COPY --from=builder-base $PYSETUP_PATH $PYSETUP_PATH

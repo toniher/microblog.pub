@@ -210,11 +210,30 @@ class HTTPSigInfo:
     )
 
 
+# Anonymous POST /inbox bodies are buffered here before any check. Real
+# activities are a few KiB; long Articles stay well under this.
+MAX_INBOX_BODY_BYTES = 2 * 1024 * 1024
+
+
+async def _read_capped_body(request: fastapi.Request) -> bytes:
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > MAX_INBOX_BODY_BYTES:
+        raise fastapi.HTTPException(status_code=413)
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_INBOX_BODY_BYTES:
+            raise fastapi.HTTPException(status_code=413)
+    # Starlette's own cache, so the route's `request.json()` reuses this read.
+    request._body = bytes(body)
+    return request._body
+
+
 async def httpsig_checker(
     request: fastapi.Request,
     db_session: AsyncSession = fastapi.Depends(get_db_session),
 ) -> HTTPSigInfo:
-    body = await request.body()
+    body = await _read_capped_body(request)
 
     hsig = _parse_sig_header(request.headers.get("Signature"))
     if not hsig:
@@ -317,11 +336,14 @@ async def httpsig_checker(
 
     httpsig_info = HTTPSigInfo(
         has_valid_signature=has_valid_signature,
-        signed_by_ap_actor_id=k.owner,
+        # An invalid signature proves nothing about the claimed signer: the
+        # followers-only/direct ACL relies on this being None in that case.
+        signed_by_ap_actor_id=k.owner if has_valid_signature else None,
         server=server,
         fetched_actor=fetched_actor if has_valid_signature else None,
     )
-    logger.info(f"Valid HTTP signature for {httpsig_info.signed_by_ap_actor_id}")
+    if has_valid_signature:
+        logger.info(f"Valid HTTP signature for {k.owner}")
     return httpsig_info
 
 

@@ -3,8 +3,11 @@ import re
 from datetime import datetime
 from typing import Any
 from urllib.parse import quote
+from urllib.parse import urlsplit
 
 import httpx
+import itsdangerous
+from cachetools import TTLCache
 from fastapi import APIRouter
 from fastapi import Cookie
 from fastapi import Depends
@@ -36,6 +39,7 @@ from activitypub.boxes import get_outbox_object_by_ap_id
 from activitypub.boxes import send_block
 from activitypub.boxes import send_follow
 from activitypub.boxes import send_unblock
+from app import config
 from app import models
 from app import templates
 from app.config import EMOJIS
@@ -91,7 +95,7 @@ async def user_session_or_redirect(
         logger.exception("Failed to validate admin session")
         raise _RedirectToLoginPage
 
-    if not loaded_session.get("is_logged_in"):
+    if not config.is_admin_session(loaded_session):
         logger.info(f"Admin session invalidated: {loaded_session}")
         raise _RedirectToLoginPage
 
@@ -292,6 +296,29 @@ def _new_form_context(
     }
 
 
+async def _fetch_and_save_unknown_object(
+    db_session: AsyncSession, ap_id: str, csrf_token: str | None
+) -> None:
+    """`GET /admin/new` may have to import the object being replied to/quoted
+    (e.g. from a lookup result). That is a write driven by a link, so it needs
+    the CSRF token that the reply/quote buttons carry; a cross-site link to a
+    logged-in admin doesn't have one."""
+    try:
+        config.csrf_serializer.loads(
+            csrf_token or "", max_age=config.CONFIG.csrf_token_exp
+        )
+    except itsdangerous.BadData:
+        raise HTTPException(status_code=403, detail="Missing or expired CSRF token")
+
+    logger.info(f"Saving unknown object {ap_id}")
+    raw_object = await ap.fetch(ap_id)
+    # Don't store whatever a URL happens to serve under another identity.
+    if ap.get_id(raw_object) != ap_id:
+        raise HTTPException(status_code=400, detail="Object id mismatch")
+    await boxes.save_object_to_inbox(db_session, raw_object)
+    await db_session.commit()
+
+
 @router.get("/new")
 async def admin_new(
     request: Request,
@@ -300,6 +327,7 @@ async def admin_new(
     quote_of: str | None = None,
     with_content: str | None = None,
     with_visibility: str | None = None,
+    csrf_token: str | None = None,
     db_session: AsyncSession = Depends(get_db_session),
 ) -> templates.TemplateResponse:
     content = ""
@@ -308,10 +336,7 @@ async def admin_new(
     if quote_of:
         quoted_object = await boxes.get_anybox_object_by_ap_id(db_session, quote_of)
         if not quoted_object:
-            logger.info(f"Saving unknwown object {quote_of}")
-            raw_object = await ap.fetch(quote_of)
-            await boxes.save_object_to_inbox(db_session, raw_object)
-            await db_session.commit()
+            await _fetch_and_save_unknown_object(db_session, quote_of, csrf_token)
             quoted_object = await boxes.get_anybox_object_by_ap_id(db_session, quote_of)
         if not quoted_object:
             raise ValueError(f"Unknown object {quote_of=}")
@@ -322,10 +347,7 @@ async def admin_new(
             db_session, in_reply_to
         )
         if not in_reply_to_object:
-            logger.info(f"Saving unknwown object {in_reply_to}")
-            raw_object = await ap.fetch(in_reply_to)
-            await boxes.save_object_to_inbox(db_session, raw_object)
-            await db_session.commit()
+            await _fetch_and_save_unknown_object(db_session, in_reply_to, csrf_token)
             in_reply_to_object = await boxes.get_anybox_object_by_ap_id(
                 db_session, in_reply_to
             )
@@ -2151,6 +2173,60 @@ async def login(
     )
 
 
+# Login throttling. The app runs as a single process (see CLAUDE.md / the
+# streaming endpoint), so these in-memory counters see every attempt. Each
+# failure re-inserts the entry, which resets its TTL: a lockout lasts
+# LOGIN_LOCKOUT_SECONDS from the *last* failure. The global counter caps
+# distributed guessing; while it is tripped the real admin cannot log in
+# either, but existing sessions keep working.
+LOGIN_LOCKOUT_SECONDS = 15 * 60
+MAX_FAILED_LOGINS_PER_IP = 5
+MAX_FAILED_LOGINS_TOTAL = 50
+_failed_logins_by_ip: TTLCache[str, int] = TTLCache(
+    maxsize=10_000, ttl=LOGIN_LOCKOUT_SECONDS
+)
+_failed_logins_total: TTLCache[str, int] = TTLCache(
+    maxsize=1, ttl=LOGIN_LOCKOUT_SECONDS
+)
+
+
+def _login_client_ip(request: Request) -> str:
+    # ProxyHeadersMiddleware (main.py) has already swapped in the real client
+    # address when the request came through a `trusted_hosts` proxy.
+    return request.client.host if request.client else "unknown"
+
+
+def _is_login_throttled(ip: str) -> bool:
+    return (
+        _failed_logins_by_ip.get(ip, 0) >= MAX_FAILED_LOGINS_PER_IP
+        or _failed_logins_total.get("all", 0) >= MAX_FAILED_LOGINS_TOTAL
+    )
+
+
+def _record_failed_login(ip: str) -> None:
+    _failed_logins_by_ip[ip] = _failed_logins_by_ip.get(ip, 0) + 1
+    _failed_logins_total["all"] = _failed_logins_total.get("all", 0) + 1
+
+
+def _safe_login_redirect(redirect: str | None) -> str | None:
+    """Only local paths: `?redirect=` is attacker-supplied, and following an
+    absolute or scheme-relative URL would turn a real login into an open
+    redirect."""
+    if not redirect or not redirect.startswith("/") or redirect.startswith("//"):
+        return None
+    parts = urlsplit(redirect)
+    if parts.scheme or parts.netloc or "\\" in redirect:
+        return None
+    return redirect
+
+
+def _session_cookie_kwargs() -> dict[str, Any]:
+    # `secure` follows the instance's scheme so plain-HTTP dev setups still
+    # work. `lax`, not `strict`: the IndieAuth flow reaches /admin/auth via a
+    # cross-site top-level GET, which must still carry the session.
+    return {"httponly": True, "secure": config.CONFIG.https, "samesite": "lax"}
+
+
 @unauthenticated_router.post("/login", response_model=None)
 async def login_validation(
     request: Request,
@@ -2159,8 +2235,26 @@ async def login_validation(
     csrf_check: None = Depends(verify_csrf_token),
     db_session: AsyncSession = Depends(get_db_session),
 ) -> RedirectResponse | templates.TemplateResponse:
-    if not verify_password(password):
-        logger.warning("Invalid password")
+    ip = _login_client_ip(request)
+    if _is_login_throttled(ip):
+        logger.warning(f"Login throttled for {ip}")
+        return await templates.render_template(
+            db_session,
+            request,
+            "login.html",
+            {
+                "throttled": True,
+                "csrf_token": generate_csrf_token(),
+                "redirect": request.query_params.get("redirect", ""),
+            },
+            status_code=429,
+            headers={"Retry-After": str(LOGIN_LOCKOUT_SECONDS)},
+        )
+
+    # bcrypt is deliberately slow; keep it off the event loop.
+    if not await asyncio.to_thread(verify_password, password):
+        logger.warning(f"Invalid password from {ip}")
+        _record_failed_login(ip)
         return await templates.render_template(
             db_session,
             request,
@@ -2173,10 +2267,19 @@ async def login_validation(
             status_code=403,
         )
 
+    _failed_logins_by_ip.pop(ip, None)
     resp = RedirectResponse(
-        redirect or request.url_for("admin_stream"), status_code=302
+        _safe_login_redirect(redirect) or request.url_for("admin_stream"),
+        status_code=302,
     )
-    resp.set_cookie("session", session_serializer.dumps({"is_logged_in": True}))  # type: ignore  # noqa: E501
+    resp.set_cookie(
+        "session",
+        session_serializer.dumps(  # type: ignore
+            {"is_logged_in": True, "gen": config.get_session_generation()}
+        ),
+        max_age=SESSION_TIMEOUT,
+        **_session_cookie_kwargs(),
+    )
 
     return resp
 
@@ -2185,6 +2288,8 @@ async def login_validation(
 async def logout(
     request: Request,
 ) -> RedirectResponse:
+    # Invalidates every session cookie, on every device (a stolen one included).
+    config.bump_session_generation()
     resp = RedirectResponse(request.url_for("index"), status_code=302)
-    resp.set_cookie("session", session_serializer.dumps({"is_logged_in": False}))  # type: ignore  # noqa: E501
+    resp.delete_cookie("session", **_session_cookie_kwargs())
     return resp

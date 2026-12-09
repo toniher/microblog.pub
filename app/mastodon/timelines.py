@@ -10,12 +10,15 @@ would be a circular import.
 from collections.abc import Collection
 from datetime import datetime
 
+from sqlalchemy import String
+from sqlalchemy import cast
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite.base import SQLiteCompiler
 from sqlalchemy.orm import joinedload
 
 import activitypub.models
 from activitypub import activitypub as ap
+from activitypub.actor import LOCAL_ACTOR
 from activitypub.boxes import AnyboxObject
 from app import models
 from app.database import AsyncSession
@@ -224,6 +227,11 @@ async def dm_thread_unread_contexts(db_session: AsyncSession) -> set[str]:
     return {context for context in contexts if context is not None}
 
 
+# Rows considered per side: dm_threads runs on every conversations request and
+# on the streaming poll, so its cost must not grow with the table.
+_DM_THREADS_MAX_ROWS = 2000
+
+
 async def dm_threads(
     db_session: AsyncSession,
 ) -> list[tuple[AnyboxObject, set[int], bool]]:
@@ -241,7 +249,14 @@ async def dm_threads(
                     activitypub.models.InboxObject.ap_context.is_not(None),
                     activitypub.models.InboxObject.is_transient.is_(False),
                     activitypub.models.InboxObject.is_deleted.is_(False),
+                    # Any federated sender can store a DM-visibility note that
+                    # isn't addressed to us: don't load those at all.
+                    cast(activitypub.models.InboxObject.ap_object, String).contains(
+                        LOCAL_ACTOR.ap_id
+                    ),
                 )
+                .order_by(activitypub.models.InboxObject.id.desc())
+                .limit(_DM_THREADS_MAX_ROWS)
                 .options(joinedload(activitypub.models.InboxObject.actor))
             )
         )
@@ -249,6 +264,13 @@ async def dm_threads(
         .scalars()
         .all()
     )
+    inbox_objects = [
+        obj
+        for obj in inbox_objects
+        if LOCAL_ACTOR.ap_id
+        in ap.as_list(obj.ap_object.get("to", []))
+        + ap.as_list(obj.ap_object.get("cc", []))
+    ]
     outbox_objects = (
         (
             await db_session.execute(
@@ -260,6 +282,8 @@ async def dm_threads(
                     activitypub.models.OutboxObject.is_transient.is_(False),
                     activitypub.models.OutboxObject.is_deleted.is_(False),
                 )
+                .order_by(activitypub.models.OutboxObject.id.desc())
+                .limit(_DM_THREADS_MAX_ROWS)
                 .options(
                     joinedload(
                         activitypub.models.OutboxObject.outbox_object_attachments

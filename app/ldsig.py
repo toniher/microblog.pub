@@ -3,8 +3,10 @@ import base64
 import hashlib
 import typing
 from datetime import datetime
+from urllib.parse import urljoin
 
 import pyld  # type: ignore
+import requests
 from Crypto.Hash import SHA256
 from Crypto.Signature import PKCS1_v1_5
 from loguru import logger
@@ -29,8 +31,19 @@ if typing.TYPE_CHECKING:
 # novel URL is a guaranteed miss.
 _LOADER_TIMEOUT = (3.05, 10)
 
+
+def _refuse_unsafe_redirect(
+    resp: requests.Response, *args: typing.Any, **kwargs: typing.Any
+) -> None:
+    """`requests` follows redirects on its own, so `_loader`'s check_url() of
+    the first URL says nothing about where a `Location:` leads. Response hooks
+    run before the redirect is resolved, so refuse an unsafe hop here."""
+    if resp.is_redirect and (location := resp.headers.get("location")):
+        check_url(urljoin(resp.url, location))
+
+
 requests_loader = pyld.documentloader.requests.requests_document_loader(
-    timeout=_LOADER_TIMEOUT
+    timeout=_LOADER_TIMEOUT, hooks={"response": _refuse_unsafe_redirect}
 )
 
 

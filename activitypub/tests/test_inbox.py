@@ -1723,3 +1723,85 @@ def test_inbox__duplicate_forwarded_activity_skips_ldsig(
     assert all(
         a.is_processed for a in db.scalars(select(activitypub.models.IncomingActivity))
     )
+
+
+def test_inbox__forwarded_activity_hosted_elsewhere_is_not_fetched(
+    db: Session,
+    respx_mock: respx.MockRouter,
+) -> None:
+    # A forwarder whose LD sig fails must not get a Create accepted in another
+    # actor's name by pointing the activity id at a host it controls.
+    ra = setup_remote_actor(respx_mock)
+    setup_remote_actor_as_follower(ra)
+    forwarder = setup_remote_actor(respx_mock, base_url="https://forwarder.example")
+    create = factories.build_create_activity(
+        factories.build_note_object(from_remote_actor=ra, to=[LOCAL_ACTOR.ap_id])
+    )
+    create["id"] = "https://forwarder.example/forged/activity"
+    forged = respx_mock.get(create["id"]).mock(
+        return_value=httpx.Response(200, json=create)
+    )
+
+    with mock.patch(
+        "app.ldsig.verify_signature", new=mock.AsyncMock(return_value=False)
+    ):
+        db.add(
+            activitypub.models.IncomingActivity(
+                sent_by_ap_actor_id=forwarder.ap_id,
+                ap_id=create["id"],
+                ap_object=create,
+            )
+        )
+        db.commit()
+        run_process_next_incoming_activity()
+
+    assert not forged.called
+    assert not db.scalar(
+        select(activitypub.models.InboxObject).where(
+            activitypub.models.InboxObject.ap_id.in_(
+                [create["id"], create["object"]["id"]]
+            )
+        )
+    )
+
+
+@pytest.mark.parametrize("served_by_author_host", [True, False])
+def test_inbox__read_activity_binds_note_to_its_host(
+    db: Session,
+    respx_mock: respx.MockRouter,
+    served_by_author_host: bool,
+) -> None:
+    author = factories.RemoteActorFactory(
+        base_url="https://author.example", username="toto", public_key="pk"
+    )
+    note = factories.build_note_object(from_remote_actor=author, content="relayed")
+    if not served_by_author_host:
+        # A note claiming `author` but served from the sender's own host.
+        note["id"] = "https://example.com/forged/note"
+    # Before any actor route: respx would match an actor URL as a prefix.
+    respx_mock.get(note["id"]).mock(return_value=httpx.Response(200, json=note))
+    setup_remote_actor(respx_mock, base_url="https://author.example")
+    ra = setup_remote_actor(respx_mock)
+    setup_remote_actor_as_following(ra)
+    read = {
+        "@context": ap.AS_CTX,
+        "type": "Read",
+        "id": ra.ap_id + "/read/1",
+        "actor": ra.ap_id,
+        "object": note["id"],
+    }
+
+    db.add(
+        activitypub.models.IncomingActivity(
+            sent_by_ap_actor_id=ra.ap_id, ap_id=read["id"], ap_object=read
+        )
+    )
+    db.commit()
+    run_process_next_incoming_activity()
+
+    saved = db.scalar(
+        select(activitypub.models.InboxObject).where(
+            activitypub.models.InboxObject.ap_id == note["id"]
+        )
+    )
+    assert (saved is not None) is served_by_author_host

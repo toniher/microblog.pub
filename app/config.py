@@ -462,6 +462,42 @@ csrf_serializer = URLSafeTimedSerializer(
     salt=f"{ID}.csrf",
 )
 
+# Every session cookie carries the generation it was issued under; logout bumps
+# the generation, which invalidates all existing cookies at once (a stolen
+# cookie included). Kept in a file next to the other mutable state rather than
+# the DB: it only needs a cheap synchronous read on every request. The web
+# server is a single process (see CLAUDE.md), so the in-memory copy is
+# authoritative; the workers never check sessions.
+SESSION_GENERATION_FILE = ROOT_DIR / "data" / "session_generation.dat"
+_session_generation: int | None = None
+
+
+def get_session_generation() -> int:
+    global _session_generation
+    if _session_generation is None:
+        try:
+            _session_generation = int(SESSION_GENERATION_FILE.read_text().strip())
+        except (FileNotFoundError, ValueError):
+            _session_generation = 0
+    return _session_generation
+
+
+def bump_session_generation() -> None:
+    global _session_generation
+    new_generation = get_session_generation() + 1
+    tmp_file = SESSION_GENERATION_FILE.with_suffix(".tmp")
+    tmp_file.write_text(str(new_generation))
+    os.replace(tmp_file, SESSION_GENERATION_FILE)
+    _session_generation = new_generation
+
+
+def is_admin_session(loaded_session: dict[str, object]) -> bool:
+    """Whether an already signature/age-checked session payload is a live admin
+    login of the current generation."""
+    return bool(loaded_session.get("is_logged_in")) and (
+        loaded_session.get("gen") == get_session_generation()
+    )
+
 
 def generate_csrf_token() -> str:
     return csrf_serializer.dumps(secrets.token_hex(16))  # type: ignore

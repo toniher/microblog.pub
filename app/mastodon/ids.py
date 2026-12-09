@@ -64,7 +64,9 @@ _SECONDS_MASK = (1 << _SECONDS_BITS) - 1
 
 
 def _unix_seconds(dt: datetime) -> int:
-    return int(dt.timestamp())
+    # `published` is remote-controlled: clamp into the encodable range so a
+    # post dated 1900 or 2200 can't break every timeline it appears on.
+    return max(0, min(int(dt.timestamp()), _SECONDS_MASK))
 
 
 def encode_object_id(
@@ -75,10 +77,6 @@ def encode_object_id(
             f"internal_id {internal_id} does not fit in {_ROWID_BITS} bits"
         )
     seconds = _unix_seconds(published_at)
-    if seconds < 0 or seconds > _SECONDS_MASK:
-        raise ValueError(
-            f"published_at {published_at} does not fit in {_SECONDS_BITS} bits"
-        )
     return str((seconds << (_ROWID_BITS + 1)) | (internal_id << 1) | int(source))
 
 

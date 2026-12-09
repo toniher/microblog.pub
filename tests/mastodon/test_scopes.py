@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import config
 from app import models
 from app.indieauth import AccessTokenInfo
 from app.mastodon.errors import MastodonError
@@ -107,3 +108,46 @@ async def test_require_scope_accepts_matching_scope(
 
     assert response.status_code == 200
     assert response.json() == {"scopes": ["write"]}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scope", ["push", "read write"])
+async def test_token_owner_access_follows_scopes(
+    client: TestClient, async_db_session: AsyncSession, scope: str
+) -> None:
+    """Only tokens granted read/write act as the owner on AP and API routes."""
+    from activitypub import activitypub as ap
+    from activitypub import boxes
+    from activitypub.ap_object import ObjectType
+    from app.mastodon import ids
+
+    _, dm = await boxes.send_create(
+        async_db_session,
+        ObjectType.NOTE.value,
+        "secret",
+        uploads=[],
+        in_reply_to=None,
+        visibility=ap.VisibilityEnum.DIRECT,
+    )
+    async_db_session.add(
+        models.IndieAuthAccessToken(
+            access_token="scoped-token",
+            refresh_token=None,
+            expires_in=3600,
+            scope=scope,
+        )
+    )
+    await async_db_session.commit()
+    headers = {"Authorization": "Bearer scoped-token", "Accept": ap.AP_CONTENT_TYPE}
+    allowed = scope != "push"
+    dm_path = dm.ap_id.removeprefix(config.BASE_URL)
+
+    assert (client.get("/inbox", headers=headers).status_code == 200) is allowed
+    assert (client.get(dm_path, headers=headers).status_code == 200) is allowed
+    status = client.get(f"/api/v1/statuses/{ids.encode_outbox_id(dm)}", headers=headers)
+    assert (status.status_code == 200) is allowed
+    outbox = client.get("/outbox", headers=headers).json()
+    assert (dm.ap_id in str(outbox)) is allowed
+    if not allowed:
+        post = client.post("/outbox", headers=headers, json={"type": "Create"})
+        assert post.status_code == 403

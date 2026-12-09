@@ -8,6 +8,7 @@ from typing import Any
 
 import pydantic
 from bs4 import BeautifulSoup  # type: ignore
+from loguru import logger
 from mistletoe import markdown  # type: ignore
 
 from activitypub import activitypub as ap
@@ -17,14 +18,26 @@ from activitypub.actor import RemoteActor
 from activitypub.actor import resolve_handle
 
 # TODO: What can we refactor in the library from these imports and config?
-from app.config import ID
 from app.media import proxied_media_url
 from app.utils.datetime import now
 from app.utils.datetime import parse_isoformat
-
+from app.utils.datetime import safe_parse_isoformat
+from app.utils.url import is_local_url
 
 # TODO implement supported ap_types as an ENUMERATOR
 # to avoid all the "random" post_type/object_type strings around the code!
+
+
+def _as_count(value: object) -> int:
+    """A remote-supplied count, or 0 when it isn't a non-negative int."""
+    return value if isinstance(value, int) and value >= 0 else 0
+
+
+def poll_item_votes(item: ap.RawObject) -> int:
+    replies = item.get("replies")
+    return _as_count(replies.get("totalItems")) if isinstance(replies, dict) else 0
+
+
 class ObjectType(enum.Enum):
     ANNOUNCE = "Announce"
     ARTICLE = "Article"
@@ -98,7 +111,10 @@ class Object:
 
     @property
     def tags(self) -> list[ap.RawObject]:
-        return ap.as_list(self.ap_object.get("tag", []))
+        # Remote-controlled: only objects are usable tags.
+        return [
+            t for t in ap.as_list(self.ap_object.get("tag", [])) if isinstance(t, dict)
+        ]
 
     @cached_property
     def inlined_images(self) -> set[str]:
@@ -123,24 +139,32 @@ class Object:
         for obj in ap.as_list(self.ap_object.get("attachment", [])):
             # A `Link` is a preview-card hint (FEP-8967, sent by Mastodon 4.7+
             # on every post with a card), not media: `external_urls` picks it up.
-            if obj.get("type") in ("PropertyValue", "Link"):
+            if not isinstance(obj, dict) or obj.get("type") in (
+                "PropertyValue",
+                "Link",
+            ):
                 continue
 
-            proxied_url = proxied_media_url(obj["url"])
-            attachments.append(
-                Attachment.model_validate(
-                    {
-                        "proxiedUrl": proxied_url,
-                        "resizedUrl": (
-                            proxied_url + "/740"
-                            if obj.get("mediaType", "").startswith("image")
-                            else None
-                        ),
-                        "posterUrl": _extract_poster_url(obj),
-                        **obj,
-                    }
+            # One malformed remote attachment must not break every page that
+            # renders this object: skip it instead.
+            try:
+                proxied_url = proxied_media_url(obj["url"])
+                attachments.append(
+                    Attachment.model_validate(
+                        {
+                            "proxiedUrl": proxied_url,
+                            "resizedUrl": (
+                                proxied_url + "/740"
+                                if str(obj.get("mediaType", "")).startswith("image")
+                                else None
+                            ),
+                            "posterUrl": _extract_poster_url(obj),
+                            **obj,
+                        }
+                    )
                 )
-            )
+            except (KeyError, TypeError, AttributeError, ValueError):
+                logger.warning(f"Skipping malformed attachment on {self.ap_id}")
 
         # Also add any video Link (for PeerTube compat)
         if self.ap_type == "Video":
@@ -313,7 +337,7 @@ class Object:
             return False
 
         return bool(
-            self.in_reply_to.startswith(ID) and self.content  # Hide votes from Question
+            is_local_url(self.in_reply_to) and self.content  # Hide votes from Question
         )
 
     @property
@@ -335,29 +359,24 @@ class Object:
 
     @cached_property
     def poll_items(self) -> list[ap.RawObject] | None:
-        return self.ap_object.get("oneOf") or self.ap_object.get("anyOf")
+        items = self.ap_object.get("oneOf") or self.ap_object.get("anyOf")
+        if not items:
+            return None
+        return [item for item in ap.as_list(items) if isinstance(item, dict)] or None
 
     @cached_property
     def poll_end_time(self) -> datetime | None:
         # Some polls may not have an end time
-        if self.ap_object.get("endTime"):
-            return parse_isoformat(self.ap_object["endTime"])
-
-        return None
+        return safe_parse_isoformat(self.ap_object.get("endTime"))
 
     @cached_property
     def poll_voters_count(self) -> int | None:
         if not self.poll_items:
             return None
         # Only Mastodon set this attribute
-        if self.ap_object.get("votersCount"):
+        if _as_count(self.ap_object.get("votersCount")):
             return self.ap_object["votersCount"]
-        else:
-            voters_count = 0
-            for item in self.poll_items:
-                voters_count += item.get("replies", {}).get("totalItems", 0)
-
-            return voters_count
+        return sum(poll_item_votes(item) for item in self.poll_items)
 
     @cached_property
     def is_one_of_poll(self) -> bool:

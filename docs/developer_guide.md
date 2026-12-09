@@ -257,7 +257,7 @@ both public pages and the admin UI (`/admin`) negotiate the visitor's
 back to `language_code` when no match is found (e.g. no header sent, or none of
 the requested languages are available).
 
-Bundled locales: `en` (source strings), `ca` (Catalan), `es` (Spanish), `fr` (French),
+Bundled locales: `en` (source strings), `ca` (Catalan), `ca@valencia` (Valencian; matches `ca-ES-valencia`), `es` (Spanish), `fr` (French),
 `it` (Italian), and `ro` (Romanian). Corrections and new locales are welcome (see
 below).
 

@@ -88,11 +88,13 @@ def test_encode_object_id_rejects_rowid_over_ceiling() -> None:
         ids.encode_object_id(1 << 30, ids.ObjectSource.OUTBOX, _DT)
 
 
-def test_encode_object_id_rejects_seconds_over_ceiling() -> None:
-    with pytest.raises(ValueError):
-        ids.encode_object_id(
-            1, ids.ObjectSource.OUTBOX, datetime(2200, 1, 1, tzinfo=timezone.utc)
-        )
+@pytest.mark.parametrize("year", [1900, 2200])
+def test_encode_object_id_clamps_out_of_range_dates(year: int) -> None:
+    # `published` is remote-controlled: an out-of-range date must still encode.
+    mastodon_id = ids.encode_object_id(
+        1, ids.ObjectSource.OUTBOX, datetime(year, 1, 1, tzinfo=timezone.utc)
+    )
+    assert ids.decode_object_id(mastodon_id) == (1, ids.ObjectSource.OUTBOX)
 
 
 def _make_outbox_object() -> OutboxObject:

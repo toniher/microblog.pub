@@ -65,6 +65,7 @@ from app.utils.datetime import parse_isoformat
 from app.utils.facepile import WebmentionReply
 from app.utils.text import slugify
 from app.utils.url import is_hostname_blocked
+from app.utils.url import is_local_url
 
 AnyboxObject = activitypub.models.InboxObject | activitypub.models.OutboxObject
 
@@ -1383,7 +1384,7 @@ async def _compute_recipients(
             continue
 
         # If we got a local collection, assume it's a collection of actors
-        if r.startswith(BASE_URL):
+        if is_local_url(r):
             for actor in await fetch_actor_collection(db_session, r):
                 recipients.add(actor.shared_inbox_url)
 
@@ -1629,7 +1630,7 @@ async def set_outbox_object_alias(
 async def get_anybox_object_by_ap_id(
     db_session: AsyncSession, ap_id: str
 ) -> AnyboxObject | None:
-    if ap_id.startswith(BASE_URL):
+    if is_local_url(ap_id):
         return await get_outbox_object_by_ap_id(db_session, ap_id)
     else:
         return await get_inbox_object_by_ap_id(db_session, ap_id)
@@ -1733,8 +1734,8 @@ async def get_anybox_objects_by_ap_ids(
     Splits on the same `BASE_URL` rule as the single-object variant, so the
     inbox/outbox routing lives in exactly one place.
     """
-    local = {ap_id for ap_id in ap_ids if ap_id.startswith(BASE_URL)}
-    remote = {ap_id for ap_id in ap_ids if not ap_id.startswith(BASE_URL)}
+    local = {ap_id for ap_id in ap_ids if is_local_url(ap_id)}
+    remote = {ap_id for ap_id in ap_ids if not is_local_url(ap_id)}
     objects: list[AnyboxObject] = []
     objects.extend(await get_outbox_objects_by_ap_ids(db_session, local))
     objects.extend(await get_inbox_objects_by_ap_ids(db_session, remote))
@@ -2454,7 +2455,7 @@ async def _handle_quote_authorization_delete(
     consumed as a revocation, so the caller doesn't log it as unknown.
     """
     stamp_ap_id = delete_activity.activity_object_ap_id
-    if not stamp_ap_id or stamp_ap_id.startswith(BASE_URL):
+    if not stamp_ap_id or is_local_url(stamp_ap_id):
         # A remote can only revoke a stamp *it* minted; a local stamp is only
         # ever revoked by the owner, via `send_quote_revoke`.
         return False
@@ -2533,7 +2534,7 @@ async def _verify_quote_authorization(
     field matches what it's being presented for, plus that its own host
     matches the quoted author's: a stamp minted by anyone else is worthless.
     """
-    if quote_authorization_ap_id.startswith(BASE_URL):
+    if is_local_url(quote_authorization_ap_id):
         stamp_object = await get_outbox_object_by_ap_id(
             db_session, quote_authorization_ap_id
         )
@@ -2647,7 +2648,7 @@ async def _handle_quote_request_activity(
 ) -> None:
     """A remote actor asks to quote one of the owner's posts (FEP-044f)."""
     quoted_ap_id = quote_request_activity.activity_object_ap_id
-    if not quoted_ap_id or not quoted_ap_id.startswith(BASE_URL):
+    if not quoted_ap_id or not is_local_url(quoted_ap_id):
         logger.warning(f"Received a QuoteRequest for a foreign object {quoted_ap_id=}")
         await db_session.delete(quote_request_activity)
         return
@@ -2795,7 +2796,7 @@ async def send_quote_revoke(db_session: AsyncSession, ap_object_id: str) -> None
     if (
         not inbox_object.quote_is_verified
         or not stamp_ap_id
-        or not stamp_ap_id.startswith(BASE_URL)
+        or not is_local_url(stamp_ap_id)
     ):
         raise ValueError(f"{ap_object_id} has no local quote authorization to revoke")
 
@@ -3046,7 +3047,18 @@ async def _prepare_activity(  # noqa: C901
         prepared.note = await _prepare_note(db_session, ro)
 
     elif ap_type == "Read":
-        read_object = await ap.fetch(ap.get_id(raw_activity["object"]))
+        read_url = ap.get_id(raw_activity["object"])
+        read_object = await ap.fetch(read_url)
+        # The fetched note must be the one its own server serves, and be
+        # authored on that server; otherwise any sender could plant a note in
+        # anyone's name. Leaving read_object unset makes the handler skip it.
+        read_host = urlparse(read_url).hostname
+        if (
+            ap.get_id(read_object) != read_url
+            or read_host != urlparse(ap.get_actor_id(read_object)).hostname
+        ):
+            logger.warning(f"Ignoring Read of {read_url}: id or author mismatch")
+            return prepared
         read_actor = await resolve_actor(db_session, ap.get_actor_id(read_object))
         prepared.read_actor, prepared.read_object = read_actor, read_object
         existing = read_actor.existing
@@ -3301,7 +3313,7 @@ async def _handle_undo_activity(
         logger.info(
             f"Undo for announce {ap_activity_to_undo.ap_id}/{announced_obj_ap_id}"
         )
-        if announced_obj_ap_id.startswith(BASE_URL):
+        if is_local_url(announced_obj_ap_id):
             announced_obj_from_outbox = await get_outbox_object_by_ap_id(
                 db_session, announced_obj_ap_id
             )
@@ -3541,7 +3553,7 @@ async def _handle_read_activity(
     # fetched the read object from the remote server
     wrapped_object = prepared.read_object
     if wrapped_object is None or prepared.read_actor is None:
-        raise ValueError("Should never happen")
+        return None  # rejected by `_prepare_activity` (id/author mismatch)
 
     wrapped_object_actor = await persist_actor(db_session, prepared.read_actor)
     if not wrapped_object_actor.is_blocked:
@@ -4014,7 +4026,7 @@ async def _handle_flag_activity(
     the activity's `content`, so the `Flag` itself is kept in the inbox.
     """
     reported_ap_ids = flag_activity.activity_object_ap_ids
-    local_ap_ids = [ap_id for ap_id in reported_ap_ids if ap_id.startswith(BASE_URL)]
+    local_ap_ids = [ap_id for ap_id in reported_ap_ids if is_local_url(ap_id)]
     if not local_ap_ids:
         logger.warning(f"Received a Flag about foreign objects {reported_ap_ids=}")
         await db_session.delete(flag_activity)
@@ -4171,6 +4183,15 @@ async def save_to_inbox(
                 f"Failed to verify LD sig, fetching remote object {raw_object_id}"
             )
 
+            # Only the actor's own server is authoritative for its activities:
+            # without this, any id on a host the forwarder controls would be
+            # fetched and accepted in the name of `actor`.
+            if urlparse(raw_object_id).hostname != actor.server:
+                logger.warning(
+                    f"Forwarded {raw_object_id} is not hosted by {actor.ap_id}"
+                )
+                return None
+
             # Try to fetch the remote object since we failed to verify the LD sig
             try:
                 raw_object = await ap.fetch(raw_object_id)
@@ -4182,6 +4203,9 @@ async def save_to_inbox(
             if raw_object["id"] != raw_object_id:
                 logger.info(f"Unable to fetch {raw_object_id}")
                 return None
+            if ap.get_actor_id(raw_object) != actor.ap_id:
+                logger.warning(f"Fetched {raw_object_id} is not by {actor.ap_id}")
+                return None
 
     ap_published_at = now()
     if "published" in raw_object:
@@ -4192,7 +4216,7 @@ async def save_to_inbox(
     relates_to_inbox_object: activitypub.models.InboxObject | None = None
     relates_to_outbox_object: activitypub.models.OutboxObject | None = None
     if activity_ro.activity_object_ap_id:
-        if activity_ro.activity_object_ap_id.startswith(BASE_URL):
+        if is_local_url(activity_ro.activity_object_ap_id):
             relates_to_outbox_object = await get_outbox_object_by_ap_id(
                 db_session,
                 activity_ro.activity_object_ap_id,
@@ -4411,9 +4435,20 @@ async def prefetch_actor_outbox(
             break
 
         activity_id = ap.get_id(activity)
+        # Anyone can trigger this backfill (the Mastodon account statuses
+        # endpoint), so only keep the actor's own posts from its own server.
+        if urlparse(activity_id).hostname != actor.server:
+            continue
         raw_activity = await ap.fetch(activity_id)
         if ap.as_list(raw_activity["type"])[0] == "Create":
             obj = await ap.get_object(raw_activity)
+            if (
+                ap.get_id(raw_activity) != activity_id
+                or urlparse(ap.get_id(obj)).hostname != actor.server
+                or ap.get_actor_id(obj) != actor.ap_id
+            ):
+                logger.warning(f"Skipping {activity_id}: not by {actor.ap_id}")
+                continue
             saved_inbox_object = await get_inbox_object_by_ap_id(
                 db_session, ap.get_id(obj)
             )
@@ -4495,7 +4530,7 @@ async def fetch_replies(
     # `replies` collection, since we only ever store what was pushed to us
     # or fetched once. Refresh it from its canonical URL so a stale/missing
     # pointer doesn't block backfilling forever.
-    if not requested_object.ap_id.startswith(BASE_URL):
+    if not is_local_url(requested_object.ap_id):
         try:
             fresh_object = await ap.fetch(requested_object.ap_id)
         except Exception:
@@ -4597,7 +4632,7 @@ async def public_outbox_objects_count(db_session: AsyncSession) -> int:
 
 
 async def fetch_actor_collection(db_session: AsyncSession, url: str) -> list[Actor]:
-    if url.startswith(config.BASE_URL):
+    if is_local_url(url):
         if url == config.BASE_URL + "/followers":
             followers = (
                 (
@@ -4707,6 +4742,12 @@ async def get_replies_tree(
             .unique()
             .all()
         )
+    # The caller's ACL already allowed the requested object (e.g. a read token
+    # or a follower's signature on a private post), even when the visibility
+    # filter above, which only knows about the admin session, drops it.
+    if not any(node.ap_id == requested_object.ap_id for node in tree_nodes):
+        tree_nodes.append(requested_object)
+
     nodes_by_in_reply_to = defaultdict(list)
     for node in tree_nodes:
         nodes_by_in_reply_to[node.in_reply_to].append(node)

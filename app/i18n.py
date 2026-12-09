@@ -21,6 +21,7 @@ TRANSLATIONS_DIRS = [
 ]
 
 DOMAIN = "messages"
+VALENCIAN_LOCALE = "ca@valencia"
 
 
 def _discover_locales() -> set[str]:
@@ -56,25 +57,45 @@ def get_translations(locale: str) -> babel.support.NullTranslations:
     return translations
 
 
-_ACCEPT_LANGUAGE_RE = re.compile(r"^\s*([a-zA-Z-]+)\s*(?:;\s*q\s*=\s*([0-9.]+))?\s*$")
+# Parts are stripped first and every repeat is bounded, so no two `\s*` can
+# compete for the same whitespace (that made the old pattern quadratic).
+_ACCEPT_LANGUAGE_RE = re.compile(
+    r"([a-zA-Z-]{1,35})(?:[ \t]*;[ \t]*q[ \t]*=[ \t]*([0-9.]{1,5}))?"
+)
+_MAX_ACCEPT_LANGUAGE = 512
+
+
+def _normalize_tag(tag: str) -> str:
+    # Browsers send Valencian as BCP 47 `ca-ES-valencia`; the catalog is `ca@valencia`.
+    if re.fullmatch(r"ca([-_]es)?[-_]valencia", tag, re.IGNORECASE):
+        return VALENCIAN_LOCALE
+    return tag.replace("-", "_")
 
 
 def _parse_accept_language(header: str) -> list[str]:
     parsed = []
-    for part in header.split(","):
-        match = _ACCEPT_LANGUAGE_RE.match(part)
+    for part in header[:_MAX_ACCEPT_LANGUAGE].split(","):
+        match = _ACCEPT_LANGUAGE_RE.fullmatch(part.strip())
         if not match:
             continue
         tag, q = match.groups()
         parsed.append((tag, float(q) if q else 1.0))
     parsed.sort(key=lambda pair: pair[1], reverse=True)
-    return [tag.replace("-", "_") for tag, _ in parsed]
+    return [_normalize_tag(tag) for tag, _ in parsed]
 
 
 def negotiate_locale(accept_language: str | None) -> str:
     if accept_language:
         preferred = _parse_accept_language(accept_language)
-        negotiated = _babel_negotiate_locale(preferred, AVAILABLE_LOCALES)
+        negotiated = None
+        for tag in preferred:
+            if tag == VALENCIAN_LOCALE:
+                fallback = _babel_negotiate_locale(["ca"], AVAILABLE_LOCALES)
+                negotiated = VALENCIAN_LOCALE if tag in AVAILABLE_LOCALES else fallback
+            else:
+                negotiated = _babel_negotiate_locale([tag], AVAILABLE_LOCALES)
+            if negotiated:
+                break
         if negotiated:
             return negotiated
     return config.LANGUAGE_CODE

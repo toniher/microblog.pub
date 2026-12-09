@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-03 23:49+0200\n"
+"POT-Creation-Date: 2026-12-08 09:38+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,105 +17,105 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/admin.py:134
+#: app/admin.py:138
 msgid "Error: invalid URL alias"
 msgstr ""
 
-#: app/admin.py:138
+#: app/admin.py:142
 msgid "Error: URL alias is too long"
 msgstr ""
 
-#: app/admin.py:158
+#: app/admin.py:162
 #, python-format
 msgid "Error: URL alias %(alias)s is already used"
 msgstr ""
 
-#: app/admin.py:1647 app/admin.py:1667 app/admin.py:1891
-msgid "Error: object must have a content"
-msgstr ""
-
-#: app/admin.py:1657 app/admin.py:1903
-msgid "Error: invalid language code"
-msgstr ""
-
-#: app/admin.py:1670
-msgid "Error: an article must have a title"
-msgstr ""
-
-#: app/admin.py:1673
-msgid "Error: invalid visibility"
-msgstr ""
-
-#: app/admin.py:1683
-msgid "Error: unable to find the object being replied to"
-msgstr ""
-
-#: app/admin.py:1696
-msgid "Error: a poll must have at least 2 answers"
-msgstr ""
-
-#: app/admin.py:1702
-msgid "Error: invalid poll duration"
-msgstr ""
-
-#: app/admin.py:1720 app/admin.py:1931
+#: app/admin.py:1602
 msgid "Error: file is too large"
 msgstr ""
 
-#: app/admin.py:1722 app/admin.py:1728 app/admin.py:1933 app/admin.py:1939
+#: app/admin.py:1604 app/admin.py:1610
 msgid "files must be re-selected before trying again"
 msgstr ""
 
-#: app/admin.py:1726 app/admin.py:1937
+#: app/admin.py:1608
 msgid "Error: unable to process upload"
 msgstr ""
 
-#: app/admin.py:1742 app/admin.py:1949
+#: app/admin.py:1613
 msgid "Error: Unable to process upload"
 msgstr ""
 
-#: app/admin.py:1765
+#: app/admin.py:1708 app/admin.py:1728 app/admin.py:1923
+msgid "Error: object must have a content"
+msgstr ""
+
+#: app/admin.py:1718 app/admin.py:1935
+msgid "Error: invalid language code"
+msgstr ""
+
+#: app/admin.py:1731
+msgid "Error: an article must have a title"
+msgstr ""
+
+#: app/admin.py:1734
+msgid "Error: invalid visibility"
+msgstr ""
+
+#: app/admin.py:1744
+msgid "Error: unable to find the object being replied to"
+msgstr ""
+
+#: app/admin.py:1757
+msgid "Error: a poll must have at least 2 answers"
+msgstr ""
+
+#: app/admin.py:1763
+msgid "Error: invalid poll duration"
+msgstr ""
+
+#: app/admin.py:1797
 msgid "Error: unable to create the post"
 msgstr ""
 
-#: app/config.py:472
+#: app/config.py:514
 msgid "please try again"
 msgstr ""
 
-#: app/config.py:482
+#: app/config.py:524
 #, python-format
 msgid "The security token has expired, %(please_try_again)s"
 msgstr ""
 
-#: app/main.py:368
+#: app/main.py:375
 msgid "Oops, nothing to see here"
 msgstr ""
 
-#: app/main.py:369
+#: app/main.py:376
 msgid "Oops, something went wrong"
 msgstr ""
 
-#: app/push_notifications.py:100
+#: app/push_notifications.py:95
 #, python-format
 msgid "%(name)s mentioned you"
 msgstr ""
 
-#: app/push_notifications.py:102
+#: app/push_notifications.py:97
 #, python-format
 msgid "%(name)s favourited your post"
 msgstr ""
 
-#: app/push_notifications.py:104
+#: app/push_notifications.py:99
 #, python-format
 msgid "%(name)s boosted your post"
 msgstr ""
 
-#: app/push_notifications.py:106
+#: app/push_notifications.py:101
 #, python-format
 msgid "%(name)s started following you"
 msgstr ""
 
-#: app/push_notifications.py:108
+#: app/push_notifications.py:103
 #, python-format
 msgid "%(name)s has requested to follow you"
 msgstr ""
@@ -138,45 +138,45 @@ msgstr ""
 msgid "Articles"
 msgstr ""
 
-#: app/templates/about.html:35 app/templates/followers.html:11
+#: app/templates/about.html:36 app/templates/followers.html:12
 #: app/templates/header.html:59
 msgid "Followers"
 msgstr ""
 
-#: app/templates/about.html:39 app/templates/following.html:11
+#: app/templates/about.html:42 app/templates/following.html:12
 #: app/templates/header.html:62
 msgid "Following"
 msgstr ""
 
-#: app/templates/about.html:46
+#: app/templates/about.html:50
 msgid "Fediverse handle"
 msgstr ""
 
-#: app/templates/about.html:47 app/templates/components/filters.html:22
+#: app/templates/about.html:51 app/templates/components/filters.html:22
 #: app/templates/header.html:11
 msgid "Follow"
 msgstr ""
 
-#: app/templates/about.html:51
+#: app/templates/about.html:55
 msgid "Contact"
 msgstr ""
 
-#: app/templates/about.html:60
+#: app/templates/about.html:64
 #, python-format
 msgid ""
 "This is a single-user instance running %(mbp)s, federating over %(ap)s. "
 "It has no other users, and does not accept sign-ups."
 msgstr ""
 
-#: app/templates/admin_blocks.html:6
+#: app/templates/admin_blocks.html:6 app/templates/admin_blocks.html:11
 msgid "Blocked accounts"
 msgstr ""
 
-#: app/templates/admin_blocks.html:24
+#: app/templates/admin_blocks.html:25
 msgid "No blocked accounts."
 msgstr ""
 
-#: app/templates/admin_blocks.html:31
+#: app/templates/admin_blocks.html:32
 msgid "Block activities"
 msgstr ""
 
@@ -185,7 +185,11 @@ msgstr ""
 msgid "%(name)s - Direct messages"
 msgstr ""
 
-#: app/templates/admin_direct_messages.html:15
+#: app/templates/admin_direct_messages.html:11
+msgid "Direct messages"
+msgstr ""
+
+#: app/templates/admin_direct_messages.html:17
 #, python-format
 msgid "With %(actors)s"
 msgstr ""
@@ -237,12 +241,12 @@ msgid ""
 msgstr ""
 
 #: app/templates/admin_edit_history.html:57
-#: app/templates/admin_edit_text.html:22 app/templates/admin_new.html:67
+#: app/templates/admin_edit_text.html:24 app/templates/admin_new.html:69
 msgid "Title"
 msgstr ""
 
 #: app/templates/admin_edit_history.html:61
-#: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:120
+#: app/templates/admin_edit_text.html:54 app/templates/admin_new.html:125
 msgid "Content warning"
 msgstr ""
 
@@ -284,86 +288,97 @@ msgstr ""
 msgid "%(name)s - Edit"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:28 app/templates/admin_new.html:73
+#: app/templates/admin_edit_text.html:11
+msgid "Edit"
+msgstr ""
+
+#: app/templates/admin_edit_text.html:30 app/templates/admin_new.html:75
 msgid "Content"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:44 app/templates/admin_new.html:89
+#: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:94
 msgid "Markdown is supported. #hashtags, @mentions and :custom_emoji: work too."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:50 app/templates/admin_new.html:121
+#: app/templates/admin_edit_text.html:55 app/templates/admin_new.html:126
 msgid "will mark the post as sensitive"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:54 app/templates/admin_new.html:125
+#: app/templates/admin_edit_text.html:59 app/templates/admin_new.html:130
 msgid "More options"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:57 app/templates/admin_new.html:128
+#: app/templates/admin_edit_text.html:62 app/templates/admin_new.html:133
 msgid "URL alias"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:58 app/templates/admin_new.html:129
+#: app/templates/admin_edit_text.html:63 app/templates/admin_new.html:134
 msgid "optional"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:59 app/templates/admin_new.html:130
+#: app/templates/admin_edit_text.html:64 app/templates/admin_new.html:135
 msgid "A short custom URL for this post, instead of its permalink."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:59
+#: app/templates/admin_edit_text.html:64
 msgid "Leave empty to remove the alias."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:62
+#: app/templates/admin_edit_text.html:67
 msgid "Permalink:"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:67 app/templates/admin_new.html:134
+#: app/templates/admin_edit_text.html:72 app/templates/admin_new.html:139
 msgid "Language"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:68 app/templates/admin_new.html:135
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
 #, python-format
 msgid "optional, e.g. %(lang)s"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:68 app/templates/admin_new.html:135
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
 msgid "BCP 47 language code, e.g. en or pt-BR"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:72 app/templates/admin_new.html:139
+#: app/templates/admin_edit_text.html:77 app/templates/admin_new.html:144
 msgid "Mark attachment(s) as sensitive"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:78
+#: app/templates/admin_edit_text.html:83
 msgid "Current attachments"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:79
+#: app/templates/admin_edit_text.html:84
 msgid "Uncheck an attachment to remove it when you submit."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:95
+#: app/templates/admin_edit_text.html:90
+#: app/templates/components/attachments.html:31
+#: app/templates/components/markdown_bar.html:22
+#: app/templates/components/markdown_bar.html:36
+msgid "Image"
+msgstr ""
+
+#: app/templates/admin_edit_text.html:100
 msgid "Keep"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:104
+#: app/templates/admin_edit_text.html:109
 msgid "Add attachments"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:106 app/templates/admin_new.html:148
+#: app/templates/admin_edit_text.html:111 app/templates/admin_new.html:153
 #, python-format
 msgid "%(filename)s: checking playback in this browser…"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:107 app/templates/admin_new.html:149
+#: app/templates/admin_edit_text.html:112 app/templates/admin_new.html:154
 #, python-format
 msgid "%(filename)s: %(details)s — plays in this browser"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:108 app/templates/admin_new.html:150
+#: app/templates/admin_edit_text.html:113 app/templates/admin_new.html:155
 #, python-format
 msgid ""
 "%(filename)s: this browser could not play this file (unsupported "
@@ -371,7 +386,7 @@ msgid ""
 " in an MP4 is the safest bet."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:109 app/templates/admin_new.html:151
+#: app/templates/admin_edit_text.html:114 app/templates/admin_new.html:156
 #, python-format
 msgid ""
 "%(filename)s: couldn't generate a local preview in this browser (this "
@@ -379,12 +394,12 @@ msgid ""
 " has the final say)."
 msgstr ""
 
-#: app/templates/admin_edit_text.html:111 app/templates/admin_new.html:153
+#: app/templates/admin_edit_text.html:116 app/templates/admin_new.html:158
 #, python-format
 msgid "Alt text for %(filename)s"
 msgstr ""
 
-#: app/templates/admin_edit_text.html:114
+#: app/templates/admin_edit_text.html:119
 msgid "Submit"
 msgstr ""
 
@@ -393,37 +408,41 @@ msgstr ""
 msgid "%(name)s - Inbox"
 msgstr ""
 
-#: app/templates/admin_inbox.html:20
+#: app/templates/admin_inbox.html:14 app/templates/layout.html:33
+msgid "Inbox"
+msgstr ""
+
+#: app/templates/admin_inbox.html:22
 msgid "start following people in the lookup section"
 msgstr ""
 
-#: app/templates/admin_inbox.html:21
+#: app/templates/admin_inbox.html:23
 #, python-format
 msgid "Nothing to see yet, %(link)s."
 msgstr ""
 
-#: app/templates/admin_inbox.html:28 app/templates/admin_profile.html:17
+#: app/templates/admin_inbox.html:30 app/templates/admin_profile.html:18
 #: app/templates/index.html:34
 msgid "shared"
 msgstr ""
 
-#: app/templates/admin_inbox.html:37 app/templates/notifications.html:17
+#: app/templates/admin_inbox.html:39 app/templates/notifications.html:18
 msgid "followed you"
 msgstr ""
 
-#: app/templates/admin_inbox.html:42
+#: app/templates/admin_inbox.html:44
 msgid "liked one of your posts"
 msgstr ""
 
-#: app/templates/admin_mutes.html:6
+#: app/templates/admin_mutes.html:6 app/templates/admin_mutes.html:11
 msgid "Muted accounts"
 msgstr ""
 
-#: app/templates/admin_mutes.html:24
+#: app/templates/admin_mutes.html:25
 msgid "No muted accounts."
 msgstr ""
 
-#: app/templates/admin_mutes.html:31
+#: app/templates/admin_mutes.html:32
 msgid ""
 "Muting is local: nothing is sent to the muted account. Their posts stop "
 "showing up in the stream, and their notifications are hidden."
@@ -434,101 +453,105 @@ msgstr ""
 msgid "%(name)s - New"
 msgstr ""
 
-#: app/templates/admin_new.html:14
+#: app/templates/admin_new.html:13 app/templates/layout.html:31
+msgid "New"
+msgstr ""
+
+#: app/templates/admin_new.html:16
 msgid "In reply to:"
 msgstr ""
 
-#: app/templates/admin_new.html:19
+#: app/templates/admin_new.html:21
 msgid "Quoting:"
 msgstr ""
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 #: app/templates/object.html:18
 msgid "Note"
 msgstr ""
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 msgid "Article"
 msgstr ""
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 msgid "Question"
 msgstr ""
 
-#: app/templates/admin_new.html:42
+#: app/templates/admin_new.html:44
 msgid "Public - sent to followers and visible on the homepage"
 msgstr ""
 
-#: app/templates/admin_new.html:43
+#: app/templates/admin_new.html:45
 msgid "Unlisted - like public, but hidden from the homepage"
 msgstr ""
 
-#: app/templates/admin_new.html:44
+#: app/templates/admin_new.html:46
 msgid "Followers only"
 msgstr ""
 
-#: app/templates/admin_new.html:45
+#: app/templates/admin_new.html:47
 msgid "Direct - only visible for mentioned actors"
 msgstr ""
 
-#: app/templates/admin_new.html:57
+#: app/templates/admin_new.html:59
 msgid "Visibility"
 msgstr ""
 
-#: app/templates/admin_new.html:88
+#: app/templates/admin_new.html:93
 msgid "Hey!"
 msgstr ""
 
-#: app/templates/admin_new.html:95
+#: app/templates/admin_new.html:100
 msgid "Poll type"
 msgstr ""
 
-#: app/templates/admin_new.html:97
+#: app/templates/admin_new.html:102
 msgid "single choice"
 msgstr ""
 
-#: app/templates/admin_new.html:98
+#: app/templates/admin_new.html:103
 msgid "multiple choices"
 msgstr ""
 
-#: app/templates/admin_new.html:102
+#: app/templates/admin_new.html:107
 msgid "Poll duration"
 msgstr ""
 
-#: app/templates/admin_new.html:104
+#: app/templates/admin_new.html:109
 msgid "ends in 5 minutes"
 msgstr ""
 
-#: app/templates/admin_new.html:105
+#: app/templates/admin_new.html:110
 msgid "ends in 30 minutes"
 msgstr ""
 
-#: app/templates/admin_new.html:106
+#: app/templates/admin_new.html:111
 msgid "ends in 1 hour"
 msgstr ""
 
-#: app/templates/admin_new.html:107
+#: app/templates/admin_new.html:112
 msgid "ends in 6 hours"
 msgstr ""
 
-#: app/templates/admin_new.html:108
+#: app/templates/admin_new.html:113
 msgid "ends in 1 day"
 msgstr ""
 
-#: app/templates/admin_new.html:113
+#: app/templates/admin_new.html:118
 #, python-format
 msgid "Option %(n)s"
 msgstr ""
 
-#: app/templates/admin_new.html:114
+#: app/templates/admin_new.html:119
 msgid "leave empty to disable"
 msgstr ""
 
-#: app/templates/admin_new.html:146
+#: app/templates/admin_new.html:151
 msgid "Attachments"
 msgstr ""
 
-#: app/templates/admin_new.html:155
+#: app/templates/admin_new.html:160
 msgid "Publish"
 msgstr ""
 
@@ -537,21 +560,29 @@ msgstr ""
 msgid "%(name)s - Outbox"
 msgstr ""
 
-#: app/templates/admin_outbox.html:21
+#: app/templates/admin_outbox.html:15 app/templates/layout.html:33
+msgid "Outbox"
+msgstr ""
+
+#: app/templates/admin_outbox.html:23
 msgid "You shared"
 msgstr ""
 
-#: app/templates/admin_outbox.html:28
+#: app/templates/admin_outbox.html:30
 msgid "You liked"
 msgstr ""
 
-#: app/templates/admin_outbox.html:35
+#: app/templates/admin_outbox.html:37
 msgid "You followed"
 msgstr ""
 
-#: app/templates/admin_profile.html:31
+#: app/templates/admin_profile.html:32
 #: app/templates/components/pagination.html:4
 msgid "See more"
+msgstr ""
+
+#: app/templates/admin_stream.html:11 app/templates/layout.html:32
+msgid "Stream"
 msgstr ""
 
 #: app/templates/articles.html:4
@@ -588,14 +619,14 @@ msgstr ""
 msgid "%(name)s's followers"
 msgstr ""
 
-#: app/templates/followers.html:26 app/templates/following.html:26
+#: app/templates/followers.html:27 app/templates/following.html:27
 #, python-format
 msgid "And %(count)s more."
 msgid_plural "And %(count)s more."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/templates/followers.html:32
+#: app/templates/followers.html:33
 msgid "Manage followers"
 msgstr ""
 
@@ -604,7 +635,7 @@ msgstr ""
 msgid "%(name)s's follows"
 msgstr ""
 
-#: app/templates/following.html:32
+#: app/templates/following.html:33
 msgid "Manage follows"
 msgstr ""
 
@@ -629,18 +660,23 @@ msgstr ""
 msgid "Nothing to see here yet!"
 msgstr ""
 
-#: app/templates/indieauth_flow.html:20
+#: app/templates/indieauth_flow.html:5 app/templates/indieauth_flow.html:9
+#, python-format
+msgid "Authorize %(name)s"
+msgstr ""
+
+#: app/templates/indieauth_flow.html:24
 #, python-format
 msgid ""
 "wants you to login%(as_who)s with the following redirect URI: "
 "<code>%(uri)s</code>."
 msgstr ""
 
-#: app/templates/indieauth_flow.html:26
+#: app/templates/indieauth_flow.html:30
 msgid "Scopes"
 msgstr ""
 
-#: app/templates/indieauth_flow.html:41 app/templates/login.html:18
+#: app/templates/indieauth_flow.html:45 app/templates/login.html:21
 msgid "login"
 msgstr ""
 
@@ -648,98 +684,98 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: app/templates/layout.html:30
+#: app/templates/layout.html:28
 msgid "Admin"
 msgstr ""
 
-#: app/templates/layout.html:32
+#: app/templates/layout.html:30
 msgid "Public"
 msgstr ""
 
-#: app/templates/layout.html:33
-msgid "New"
-msgstr ""
-
 #: app/templates/layout.html:34
-msgid "Stream"
-msgstr ""
-
-#: app/templates/layout.html:35
-msgid "Inbox"
-msgstr ""
-
-#: app/templates/layout.html:35
-msgid "Outbox"
-msgstr ""
-
-#: app/templates/layout.html:36
 msgid "DMs"
 msgstr ""
 
-#: app/templates/layout.html:37
+#: app/templates/layout.html:35 app/templates/notifications.html:12
 msgid "Notifications"
 msgstr ""
 
-#: app/templates/layout.html:38 app/templates/lookup.html:16
+#: app/templates/layout.html:35
+#, python-format
+msgid "%(count)s unread"
+msgid_plural "%(count)s unread"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/templates/layout.html:36 app/templates/lookup.html:11
+#: app/templates/lookup.html:19
 msgid "Lookup"
 msgstr ""
 
-#: app/templates/layout.html:39
+#: app/templates/layout.html:37
 msgid "Bookmarks"
 msgstr ""
 
-#: app/templates/layout.html:40
+#: app/templates/layout.html:38
 msgid "Blocks"
 msgstr ""
 
-#: app/templates/layout.html:41
+#: app/templates/layout.html:39
 msgid "Mutes"
 msgstr ""
 
-#: app/templates/layout.html:42
+#: app/templates/layout.html:40
 msgid "Logout"
 msgstr ""
 
-#: app/templates/layout.html:60
+#: app/templates/layout.html:61
 #, python-format
 msgid "Powered by %(mbp)s and %(ap)s."
 msgstr ""
 
-#: app/templates/login.html:3
+#: app/templates/login.html:3 app/templates/login.html:10
 msgid "Login"
 msgstr ""
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr ""
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr ""
 
-#: app/templates/login.html:16 app/templates/login.html:17
+#: app/templates/login.html:19 app/templates/login.html:20
 msgid "password"
 msgstr ""
 
-#: app/templates/lookup.html:12
+#: app/templates/lookup.html:14
 msgid ""
 "Interact with an ActivityPub object via its URL or look for a user using "
 "<i>@user@domain.tld</i>"
 msgstr ""
 
-#: app/templates/lookup.html:28
+#: app/templates/lookup.html:17
+msgid "URL or fediverse handle"
+msgstr ""
+
+#: app/templates/lookup.html:31
 msgid "The remote object is unavailable."
 msgstr ""
 
-#: app/templates/lookup.html:30
+#: app/templates/lookup.html:33
 msgid "Missing permissions to fetch the remote object."
 msgstr ""
 
-#: app/templates/lookup.html:32
+#: app/templates/lookup.html:35
 msgid "Lookup timed out, please try refreshing the page."
 msgstr ""
 
-#: app/templates/lookup.html:34
+#: app/templates/lookup.html:37
 msgid "This is not a URL or a fediverse handle (@user@domain.tld)."
 msgstr ""
 
-#: app/templates/lookup.html:36
+#: app/templates/lookup.html:39
 msgid "Unexpected error, please check the logs and report an issue if needed."
 msgstr ""
 
@@ -748,101 +784,101 @@ msgstr ""
 msgid "%(name)s - Notifications"
 msgstr ""
 
-#: app/templates/notifications.html:20
+#: app/templates/notifications.html:21
 msgid "sent a follow request"
 msgstr ""
 
-#: app/templates/notifications.html:24
+#: app/templates/notifications.html:25
 msgid "unfollowed you"
 msgstr ""
 
-#: app/templates/notifications.html:27
+#: app/templates/notifications.html:28
 msgid "accepted your follow request"
 msgstr ""
 
-#: app/templates/notifications.html:30
+#: app/templates/notifications.html:31
 msgid "rejected your follow request"
 msgstr ""
 
-#: app/templates/components/actor.html:64 app/templates/notifications.html:33
+#: app/templates/components/actor.html:64 app/templates/notifications.html:34
 msgid "blocked you"
 msgstr ""
 
-#: app/templates/notifications.html:36
+#: app/templates/notifications.html:37
 msgid "unblocked you"
 msgstr ""
 
-#: app/templates/notifications.html:39
+#: app/templates/notifications.html:40
 msgid "was blocked"
 msgstr ""
 
-#: app/templates/notifications.html:42
+#: app/templates/notifications.html:43
 msgid "was unblocked"
 msgstr ""
 
-#: app/templates/notifications.html:45
+#: app/templates/notifications.html:46
 msgid "asked to quote a post"
 msgstr ""
 
-#: app/templates/notifications.html:58
+#: app/templates/notifications.html:59
 msgid "quoted a post"
 msgstr ""
 
-#: app/templates/notifications.html:64
+#: app/templates/notifications.html:65
 msgid "sent a report"
 msgstr ""
 
-#: app/templates/notifications.html:75
+#: app/templates/notifications.html:76
 msgid "has moved to"
 msgstr ""
 
-#: app/templates/notifications.html:82
+#: app/templates/notifications.html:83
 msgid "liked a post"
 msgstr ""
 
-#: app/templates/notifications.html:85
+#: app/templates/notifications.html:86
 msgid "unliked a post"
 msgstr ""
 
-#: app/templates/notifications.html:88
+#: app/templates/notifications.html:89
 msgid "shared a post"
 msgstr ""
 
-#: app/templates/notifications.html:91
+#: app/templates/notifications.html:92
 msgid "unshared a post"
 msgstr ""
 
-#: app/templates/notifications.html:94
+#: app/templates/notifications.html:95
 msgid "mentioned you"
 msgstr ""
 
-#: app/templates/notifications.html:101
+#: app/templates/notifications.html:102
 #, python-format
 msgid "new webmention from %(source)s"
 msgstr ""
 
-#: app/templates/notifications.html:109
+#: app/templates/notifications.html:110
 #, python-format
 msgid "updated webmention from %(source)s"
 msgstr ""
 
-#: app/templates/notifications.html:113
+#: app/templates/notifications.html:114
 msgid "published a new post"
 msgstr ""
 
-#: app/templates/notifications.html:116
+#: app/templates/notifications.html:117
 msgid "edited a post"
 msgstr ""
 
-#: app/templates/notifications.html:120
+#: app/templates/notifications.html:121
 msgid "a poll has ended"
 msgstr ""
 
-#: app/templates/components/actor.html:18 app/templates/notifications.html:122
+#: app/templates/components/actor.html:18 app/templates/notifications.html:123
 msgid "new"
 msgstr ""
 
-#: app/templates/notifications.html:130
+#: app/templates/notifications.html:131
 #, python-format
 msgid "deleted webmention from %(source)s"
 msgstr ""
@@ -1351,11 +1387,6 @@ msgstr ""
 
 #: app/templates/components/markdown_bar.html:22
 msgid "alt text"
-msgstr ""
-
-#: app/templates/components/markdown_bar.html:22
-#: app/templates/components/markdown_bar.html:36
-msgid "Image"
 msgstr ""
 
 #: app/templates/components/markdown_bar.html:22

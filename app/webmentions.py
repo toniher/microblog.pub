@@ -28,7 +28,6 @@ from app.utils import microformats
 from app.utils.facepile import Face
 from app.utils.facepile import WebmentionReply
 from app.utils.url import check_url_async
-from app.utils.url import is_url_valid
 
 router = APIRouter()
 
@@ -36,11 +35,10 @@ router = APIRouter()
 def is_source_containing_target(source_html: str, target_url: str) -> bool:
     soup = BeautifulSoup(source_html, "html5lib")
     for link in soup.find_all("a"):
-        h = link.get("href")
-        if not isinstance(h, str) or not is_url_valid(h):
-            continue
-
-        if h == target_url:
+        # Plain comparison: `target_url` was validated by the caller, and
+        # resolving every anchor's host would let one request pin a thread
+        # per link.
+        if link.get("href") == target_url:
             return True
 
     return False
@@ -114,9 +112,7 @@ async def webmention_endpoint(
         raise HTTPException(status_code=500, detail=f"Fetch to process {source}")
 
     data, html = data_and_html
-    # is_source_containing_target does a DNS lookup per <a href> in the fetched
-    # source HTML (via is_url_valid); offload to a thread rather than block the
-    # event loop on a page with many links.
+    # html5lib parsing of a source page of up to 2 MiB; keep it off the loop.
     is_target_found_in_source = await asyncio.to_thread(
         is_source_containing_target, html, target
     )

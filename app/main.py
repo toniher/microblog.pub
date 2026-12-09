@@ -14,6 +14,7 @@ from typing import AsyncGenerator
 from typing import MutableMapping
 from typing import Type
 from typing import TypeVar
+from urllib.parse import quote
 
 import fastapi
 import httpx
@@ -92,6 +93,7 @@ from app.mastodon.errors import MastodonError
 from app.mastodon.errors import mastodon_error_handler
 from app.mastodon.oauth import router as mastodon_oauth_router
 from app.mastodon.router import router as mastodon_router
+from app.mastodon.scopes import has_scope
 from app.mastodon.streaming import hub as mastodon_streaming_hub
 from app.mastodon.streaming import router as mastodon_streaming_router
 from app.redirect import redirect
@@ -105,6 +107,7 @@ from app.utils.facepile import merge_faces
 from app.utils.highlight import HIGHLIGHT_CSS_HASH
 from app.utils.url import InvalidURLError
 from app.utils.url import check_url_async
+from app.utils.url import is_local_url
 from app.webfinger import get_remote_follow_template
 
 # Sized in bytes (32 MiB per process; only images <1MB are cached), LRU so a
@@ -171,17 +174,22 @@ class CustomMiddleware:
                 headers["x-xss-protection"] = "1; mode=block"
                 headers["x-frame-options"] = "DENY"
                 headers["permissions-policy"] = "interest-cohort=()"
-                headers["content-security-policy"] = (
-                    (
-                        f"default-src 'self'; "
-                        f"style-src 'self' 'sha256-{HIGHLIGHT_CSS_HASH}'; "
-                        f"frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+                if scope["path"].startswith(("/proxy/media/", "/attachments/")):
+                    # Remote/uploaded bytes: never run anything, even under a
+                    # custom CSP (see media.safe_media_headers).
+                    headers["content-security-policy"] = media.UNTRUSTED_MEDIA_CSP
+                else:
+                    headers["content-security-policy"] = (
+                        (
+                            f"default-src 'self'; "
+                            f"style-src 'self' 'sha256-{HIGHLIGHT_CSS_HASH}'; "
+                            f"frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+                        )
+                        if not config.CUSTOM_CONTENT_SECURITY_POLICY
+                        else config.CUSTOM_CONTENT_SECURITY_POLICY.format(
+                            HIGHLIGHT_CSS_HASH=HIGHLIGHT_CSS_HASH
+                        )
                     )
-                    if not config.CUSTOM_CONTENT_SECURITY_POLICY
-                    else config.CUSTOM_CONTENT_SECURITY_POLICY.format(
-                        HIGHLIGHT_CSS_HASH=HIGHLIGHT_CSS_HASH
-                    )
-                )
                 if not DEBUG:
                     headers["strict-transport-security"] = "max-age=63072000;"
 
@@ -338,6 +346,11 @@ app.add_middleware(
         "X-RateLimit-Reset",
     ],
 )
+if "*" in config.CONFIG.trusted_hosts:
+    logger.warning(
+        'trusted_hosts contains "*": X-Forwarded-For can be spoofed by clients, '
+        "which bypasses the login throttle. List your reverse proxy's address instead."
+    )
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=config.CONFIG.trusted_hosts)  # type: ignore
 
 app.add_exception_handler(MastodonError, mastodon_error_handler)  # type: ignore
@@ -746,7 +759,9 @@ async def outbox(
         db_session,
     )
     post_types = ["Create", "Note", "Article", "Announce"]
-    public_only = False if maybe_access_token_info else True
+    public_only = not (
+        maybe_access_token_info and has_scope(maybe_access_token_info, "read:statuses")
+    )
     outbox_objects = await boxes.fetch_outbox(
         db_session, post_types, public_only=public_only
     )
@@ -774,6 +789,12 @@ async def post_outbox(
         indieauth.enforce_access_token
     ),
 ) -> ActivityPubResponse:
+    # Micropub's `create` or Mastodon's `write:statuses`: a token granted for
+    # e.g. media uploads or push must not publish as the owner.
+    if "create" not in access_token_info.scopes and not has_scope(
+        access_token_info, "write:statuses"
+    ):
+        raise HTTPException(status_code=403, detail="Insufficient scope")
     payload = await request.json()
     logger.info(f"{payload=}")
 
@@ -884,8 +905,7 @@ async def _check_outbox_object_acl(
         request,
         db_session,
     )
-    if maybe_access_token_info:
-        # TODO: check scopes
+    if maybe_access_token_info and has_scope(maybe_access_token_info, "read:statuses"):
         return None
 
     if ap_object.visibility in [
@@ -1405,6 +1425,8 @@ async def get_inbox(
     page: bool | None = None,
     next_cursor: str | None = None,
 ) -> ActivityPubResponse:
+    if not has_scope(access_token_info, "read:statuses"):
+        raise HTTPException(status_code=403, detail="Insufficient scope")
     where = [
         activitypub.models.InboxObject.ap_type.in_(
             ["Create", "Follow", "Like", "Announce", "Undo", "Update"]
@@ -1523,9 +1545,24 @@ async def post_remote_follow(
     return await redirect(
         request,
         db_session,
-        remote_follow_template.format(uri=ID),
+        _remote_interaction_url(remote_follow_template, ID),
         template="redirect_to_remote_instance.html",
     )
+
+
+def _remote_interaction_url(template: str, uri: str) -> str:
+    """Fill a remote server's WebFinger `subscribe` template.
+
+    The template is attacker-controlled: str.format would honour format specs
+    such as `{uri:>999999999}` (a huge allocation), so substitute literally.
+    """
+    if (
+        len(template) > 2048
+        or "{uri}" not in template
+        or not template.startswith(("https://", "http://"))
+    ):
+        raise HTTPException(status_code=404)
+    return template.replace("{uri}", quote(uri, safe=""))
 
 
 @app.get("/remote_interaction")
@@ -1538,7 +1575,14 @@ async def remote_interaction(
         db_session,
         ap_id,
     )
-    if not outbox_object:
+    # Anonymous page: same exposure as the public object routes, so no deleted
+    # (the row keeps its content) or private objects.
+    if (
+        not outbox_object
+        or outbox_object.is_deleted
+        or outbox_object.visibility
+        not in (ap.VisibilityEnum.PUBLIC, ap.VisibilityEnum.UNLISTED)
+    ):
         raise HTTPException(status_code=404)
 
     return await templates.render_template(
@@ -1560,6 +1604,8 @@ async def post_remote_interaction(
     if not profile.startswith("@"):
         profile = f"@{profile}"
 
+    if not is_local_url(ap_id):
+        raise HTTPException(status_code=404)
     remote_follow_template = await get_remote_follow_template(profile)
     if not remote_follow_template:
         # TODO(ts): error message to user
@@ -1568,7 +1614,7 @@ async def post_remote_interaction(
     return await redirect(
         request,
         db_session,
-        remote_follow_template.format(uri=ID),
+        _remote_interaction_url(remote_follow_template, ap_id),
         template="redirect_to_remote_instance.html",
     )
 
@@ -1716,10 +1762,6 @@ def _filter_proxy_resp_headers(
     }
 
 
-def _strip_content_type(headers: dict[str, str]) -> dict[str, str]:
-    return {k: v for k, v in headers.items() if k.lower() != "content-type"}
-
-
 def _add_cache_control(
     headers: dict[str, str], status_code: int = 200
 ) -> dict[str, str]:
@@ -1760,16 +1802,20 @@ async def serve_proxy_media(
             status_code=proxy_resp.status_code,
         )
 
+    # Never pass the remote Content-Type through: it is served from our origin.
+    media_type, safe_headers = media.safe_media_headers(
+        proxy_resp.headers.get("content-type")
+    )
     return StreamingResponse(
         proxy_resp.aiter_raw(),
         status_code=proxy_resp.status_code,
+        media_type=media_type,
         headers=_add_cache_control(
             _filter_proxy_resp_headers(
                 proxy_resp,
                 [
                     "content-encoding",
                     "content-length",
-                    "content-type",
                     "content-range",
                     "accept-ranges",
                     "etag",
@@ -1777,7 +1823,8 @@ async def serve_proxy_media(
                     "date",
                     "last-modified",
                 ],
-            ),
+            )
+            | safe_headers,
             proxy_resp.status_code,
         ),
         background=BackgroundTask(proxy_resp.aclose),
@@ -1820,6 +1867,9 @@ def _resize_image(
     return resized_content, resized_mimetype
 
 
+_MAX_RESIZE_SOURCE_BYTES = 20 * 1024 * 1024
+
+
 @app.get("/proxy/media/{exp}/{sig}/{encoded_url}/{size}")
 async def serve_proxy_media_resized(
     request: Request,
@@ -1853,21 +1903,30 @@ async def serve_proxy_media_resized(
         )
 
     proxy_resp = await _proxy_get(
-        http_client.get_proxy_client(), request, url, stream=False
+        http_client.get_proxy_client(), request, url, stream=True
     )
-    if proxy_resp.status_code >= 300:
-        logger.info(f"failed to proxy {url}, got {proxy_resp.status_code}")
+    try:
+        if proxy_resp.status_code >= 300:
+            logger.info(f"failed to proxy {url}, got {proxy_resp.status_code}")
+            return PlainTextResponse(
+                status_code=proxy_resp.status_code,
+            )
+        # Buffered for Pillow, so capped (decoded bytes, gzip included).
+        async with asyncio.timeout(60):
+            content = await http_client.read_bounded(
+                proxy_resp, _MAX_RESIZE_SOURCE_BYTES
+            )
+    except (http_client.ResponseTooLarge, TimeoutError):
+        logger.info(f"Not resizing {url}: too large or too slow")
+        return PlainTextResponse(status_code=413)
+    finally:
         await proxy_resp.aclose()
-        return PlainTextResponse(
-            status_code=proxy_resp.status_code,
-        )
 
     # Filter the headers
     proxy_resp_headers = _add_cache_control(
         _filter_proxy_resp_headers(
             proxy_resp,
             [
-                "content-type",
                 "etag",
                 "expires",
                 "last-modified",
@@ -1882,30 +1941,32 @@ async def serve_proxy_media_resized(
 
     try:
         resized_content, resized_mimetype = await asyncio.to_thread(
-            _resize_image, proxy_resp.content, size, is_webp_supported
+            _resize_image, content, size, is_webp_supported
         )
         # Only cache images < 1MB
         if len(resized_content) < 2**20:
             _RESIZED_CACHE[(url, size, is_webp_supported)] = (
                 resized_content,
                 resized_mimetype,
-                _strip_content_type(proxy_resp_headers),
+                proxy_resp_headers,
             )
         return PlainTextResponse(
             resized_content,
             media_type=resized_mimetype,
-            headers=_strip_content_type(proxy_resp_headers),
-        )
-    except ValueError:
-        return PlainTextResponse(
-            proxy_resp.content,
             headers=proxy_resp_headers,
         )
-    except Exception:
-        logger.exception(f"Failed to resize {url} on the fly")
+    except Exception as exc:
+        if not isinstance(exc, ValueError):
+            logger.exception(f"Failed to resize {url} on the fly")
+        # Not a resizable image: serve the original bytes, but never with the
+        # remote Content-Type (it is served from our origin).
+        media_type, safe_headers = media.safe_media_headers(
+            proxy_resp.headers.get("content-type")
+        )
         return PlainTextResponse(
-            proxy_resp.content,
-            headers=proxy_resp_headers,
+            content,
+            media_type=media_type,
+            headers=proxy_resp_headers | safe_headers,
         )
 
 
@@ -1925,10 +1986,12 @@ async def serve_attachment(
     if not upload:
         raise HTTPException(status_code=404)
 
+    # The stored type is whatever the uploading client declared.
+    media_type, safe_headers = media.safe_media_headers(upload.content_type)
     return FileResponse(
         UPLOAD_DIR / content_hash,
-        media_type=upload.content_type,
-        headers={"Cache-Control": "max-age=31536000"},
+        media_type=media_type,
+        headers={"Cache-Control": "max-age=31536000"} | safe_headers,
     )
 
 
@@ -1967,10 +2030,11 @@ async def serve_attachment_thumbnail(
             headers=headers,
         )
     else:
+        media_type, safe_headers = media.safe_media_headers(upload.content_type)
         return FileResponse(
             UPLOAD_DIR / content_hash,
-            media_type=upload.content_type,
-            headers=headers,
+            media_type=media_type,
+            headers=headers | safe_headers,
         )
 
 

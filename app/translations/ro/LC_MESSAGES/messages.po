@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-09-03 23:49+0200\n"
+"POT-Creation-Date: 2026-12-08 09:38+0100\n"
 "PO-Revision-Date: 2026-07-17 22:20+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ro\n"
@@ -19,105 +19,105 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/admin.py:134
+#: app/admin.py:138
 msgid "Error: invalid URL alias"
 msgstr "Eroare: alias URL invalid"
 
-#: app/admin.py:138
+#: app/admin.py:142
 msgid "Error: URL alias is too long"
 msgstr "Eroare: aliasul URL este prea lung"
 
-#: app/admin.py:158
+#: app/admin.py:162
 #, python-format
 msgid "Error: URL alias %(alias)s is already used"
 msgstr "Eroare: aliasul URL %(alias)s este deja folosit"
 
-#: app/admin.py:1647 app/admin.py:1667 app/admin.py:1891
-msgid "Error: object must have a content"
-msgstr "Eroare: conținutul este obligatoriu"
-
-#: app/admin.py:1657 app/admin.py:1903
-msgid "Error: invalid language code"
-msgstr "Eroare: cod de limbă invalid"
-
-#: app/admin.py:1670
-msgid "Error: an article must have a title"
-msgstr "Eroare: un articol trebuie să aibă un titlu"
-
-#: app/admin.py:1673
-msgid "Error: invalid visibility"
-msgstr "Eroare: vizibilitate invalidă"
-
-#: app/admin.py:1683
-msgid "Error: unable to find the object being replied to"
-msgstr "Eroare: nu s-a putut găsi obiectul la care răspunzi"
-
-#: app/admin.py:1696
-msgid "Error: a poll must have at least 2 answers"
-msgstr "Eroare: un sondaj trebuie să aibă cel puțin 2 răspunsuri"
-
-#: app/admin.py:1702
-msgid "Error: invalid poll duration"
-msgstr "Eroare: durata sondajului invalidă"
-
-#: app/admin.py:1720 app/admin.py:1931
+#: app/admin.py:1602
 msgid "Error: file is too large"
 msgstr "Eroare: fișierul este prea mare"
 
-#: app/admin.py:1722 app/admin.py:1728 app/admin.py:1933 app/admin.py:1939
+#: app/admin.py:1604 app/admin.py:1610
 msgid "files must be re-selected before trying again"
 msgstr "fișierele trebuie reselectate înainte de a încerca din nou"
 
-#: app/admin.py:1726 app/admin.py:1937
+#: app/admin.py:1608
 msgid "Error: unable to process upload"
 msgstr "Eroare: nu s-a putut procesa încărcarea"
 
-#: app/admin.py:1742 app/admin.py:1949
+#: app/admin.py:1613
 msgid "Error: Unable to process upload"
 msgstr "Eroare: nu s-a putut procesa încărcarea"
 
-#: app/admin.py:1765
+#: app/admin.py:1708 app/admin.py:1728 app/admin.py:1923
+msgid "Error: object must have a content"
+msgstr "Eroare: conținutul este obligatoriu"
+
+#: app/admin.py:1718 app/admin.py:1935
+msgid "Error: invalid language code"
+msgstr "Eroare: cod de limbă invalid"
+
+#: app/admin.py:1731
+msgid "Error: an article must have a title"
+msgstr "Eroare: un articol trebuie să aibă un titlu"
+
+#: app/admin.py:1734
+msgid "Error: invalid visibility"
+msgstr "Eroare: vizibilitate invalidă"
+
+#: app/admin.py:1744
+msgid "Error: unable to find the object being replied to"
+msgstr "Eroare: nu s-a putut găsi obiectul la care răspunzi"
+
+#: app/admin.py:1757
+msgid "Error: a poll must have at least 2 answers"
+msgstr "Eroare: un sondaj trebuie să aibă cel puțin 2 răspunsuri"
+
+#: app/admin.py:1763
+msgid "Error: invalid poll duration"
+msgstr "Eroare: durata sondajului invalidă"
+
+#: app/admin.py:1797
 msgid "Error: unable to create the post"
 msgstr "Eroare: nu s-a putut crea postarea"
 
-#: app/config.py:472
+#: app/config.py:514
 msgid "please try again"
 msgstr "încercați din nou"
 
-#: app/config.py:482
+#: app/config.py:524
 #, python-format
 msgid "The security token has expired, %(please_try_again)s"
 msgstr "Jetonul de securitate a expirat, %(please_try_again)s"
 
-#: app/main.py:368
+#: app/main.py:375
 msgid "Oops, nothing to see here"
 msgstr "Ups, nu este încă nimic de văzut aici"
 
-#: app/main.py:369
+#: app/main.py:376
 msgid "Oops, something went wrong"
 msgstr "Ups, ceva nu a mers bine"
 
-#: app/push_notifications.py:100
+#: app/push_notifications.py:95
 #, python-format
 msgid "%(name)s mentioned you"
 msgstr "%(name)s v-a menționat"
 
-#: app/push_notifications.py:102
+#: app/push_notifications.py:97
 #, python-format
 msgid "%(name)s favourited your post"
 msgstr "%(name)s a apreciat publicația dumneavoastră"
 
-#: app/push_notifications.py:104
+#: app/push_notifications.py:99
 #, python-format
 msgid "%(name)s boosted your post"
 msgstr "%(name)s a distribuit publicația dumneavoastră"
 
-#: app/push_notifications.py:106
+#: app/push_notifications.py:101
 #, python-format
 msgid "%(name)s started following you"
 msgstr "%(name)s a început să vă urmărească"
 
-#: app/push_notifications.py:108
+#: app/push_notifications.py:103
 #, python-format
 msgid "%(name)s has requested to follow you"
 msgstr "%(name)s a solicitat să vă urmărească"
@@ -140,30 +140,30 @@ msgstr "Note"
 msgid "Articles"
 msgstr "Articole"
 
-#: app/templates/about.html:35 app/templates/followers.html:11
+#: app/templates/about.html:36 app/templates/followers.html:12
 #: app/templates/header.html:59
 msgid "Followers"
 msgstr "Urmăritori"
 
-#: app/templates/about.html:39 app/templates/following.html:11
+#: app/templates/about.html:42 app/templates/following.html:12
 #: app/templates/header.html:62
 msgid "Following"
 msgstr "Urmăriri"
 
-#: app/templates/about.html:46
+#: app/templates/about.html:50
 msgid "Fediverse handle"
 msgstr "Identificator Fediverse"
 
-#: app/templates/about.html:47 app/templates/components/filters.html:22
+#: app/templates/about.html:51 app/templates/components/filters.html:22
 #: app/templates/header.html:11
 msgid "Follow"
 msgstr "Urmărește"
 
-#: app/templates/about.html:51
+#: app/templates/about.html:55
 msgid "Contact"
 msgstr "Contact"
 
-#: app/templates/about.html:60
+#: app/templates/about.html:64
 #, python-format
 msgid ""
 "This is a single-user instance running %(mbp)s, federating over %(ap)s. "
@@ -173,15 +173,15 @@ msgstr ""
 "federalizată prin %(ap)s. Nu are alți utilizatori și nu acceptă "
 "înregistrări."
 
-#: app/templates/admin_blocks.html:6
+#: app/templates/admin_blocks.html:6 app/templates/admin_blocks.html:11
 msgid "Blocked accounts"
 msgstr "Conturi blocate"
 
-#: app/templates/admin_blocks.html:24
+#: app/templates/admin_blocks.html:25
 msgid "No blocked accounts."
 msgstr "Niciun cont blocat."
 
-#: app/templates/admin_blocks.html:31
+#: app/templates/admin_blocks.html:32
 msgid "Block activities"
 msgstr "Activități de blocare"
 
@@ -190,7 +190,11 @@ msgstr "Activități de blocare"
 msgid "%(name)s - Direct messages"
 msgstr "%(name)s - Mesaje directe"
 
-#: app/templates/admin_direct_messages.html:15
+#: app/templates/admin_direct_messages.html:11
+msgid "Direct messages"
+msgstr "Mesaje directe"
+
+#: app/templates/admin_direct_messages.html:17
 #, python-format
 msgid "With %(actors)s"
 msgstr "Cu %(actors)s"
@@ -246,12 +250,12 @@ msgstr ""
 "așa că modificările sunt afișate în blocuri mai mari."
 
 #: app/templates/admin_edit_history.html:57
-#: app/templates/admin_edit_text.html:22 app/templates/admin_new.html:67
+#: app/templates/admin_edit_text.html:24 app/templates/admin_new.html:69
 msgid "Title"
 msgstr "Titlu"
 
 #: app/templates/admin_edit_history.html:61
-#: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:120
+#: app/templates/admin_edit_text.html:54 app/templates/admin_new.html:125
 msgid "Content warning"
 msgstr "Avertisment de conținut"
 
@@ -293,91 +297,101 @@ msgstr "curent"
 msgid "%(name)s - Edit"
 msgstr "%(name)s - Editare"
 
-#: app/templates/admin_edit_text.html:28 app/templates/admin_new.html:73
+#: app/templates/admin_edit_text.html:11
+msgid "Edit"
+msgstr "Editare"
+
+#: app/templates/admin_edit_text.html:30 app/templates/admin_new.html:75
 msgid "Content"
 msgstr "Conținut"
 
-#: app/templates/admin_edit_text.html:44 app/templates/admin_new.html:89
+#: app/templates/admin_edit_text.html:49 app/templates/admin_new.html:94
 msgid "Markdown is supported. #hashtags, @mentions and :custom_emoji: work too."
 msgstr ""
 "Markdown este acceptat. Funcționează și #hashtag-urile, @mențiunile și "
 ":emoji-urile_personalizate:."
 
-#: app/templates/admin_edit_text.html:50 app/templates/admin_new.html:121
+#: app/templates/admin_edit_text.html:55 app/templates/admin_new.html:126
 msgid "will mark the post as sensitive"
 msgstr "avertisment de conținut (va marca publicația ca sensibilă)"
 
-#: app/templates/admin_edit_text.html:54 app/templates/admin_new.html:125
+#: app/templates/admin_edit_text.html:59 app/templates/admin_new.html:130
 msgid "More options"
 msgstr "Mai multe opțiuni"
 
-#: app/templates/admin_edit_text.html:57 app/templates/admin_new.html:128
+#: app/templates/admin_edit_text.html:62 app/templates/admin_new.html:133
 msgid "URL alias"
 msgstr "Alias URL"
 
-#: app/templates/admin_edit_text.html:58 app/templates/admin_new.html:129
+#: app/templates/admin_edit_text.html:63 app/templates/admin_new.html:134
 msgid "optional"
 msgstr "opțional"
 
-#: app/templates/admin_edit_text.html:59 app/templates/admin_new.html:130
+#: app/templates/admin_edit_text.html:64 app/templates/admin_new.html:135
 msgid "A short custom URL for this post, instead of its permalink."
 msgstr ""
 "Un URL personalizat și scurt pentru această publicație, în locul linkului"
 " permanent."
 
-#: app/templates/admin_edit_text.html:59
+#: app/templates/admin_edit_text.html:64
 msgid "Leave empty to remove the alias."
 msgstr "Lăsați gol pentru a elimina aliasul."
 
-#: app/templates/admin_edit_text.html:62
+#: app/templates/admin_edit_text.html:67
 msgid "Permalink:"
 msgstr "Permalink:"
 
-#: app/templates/admin_edit_text.html:67 app/templates/admin_new.html:134
+#: app/templates/admin_edit_text.html:72 app/templates/admin_new.html:139
 msgid "Language"
 msgstr "Limbă"
 
-#: app/templates/admin_edit_text.html:68 app/templates/admin_new.html:135
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
 #, python-format
 msgid "optional, e.g. %(lang)s"
 msgstr "opțional, de ex. %(lang)s"
 
-#: app/templates/admin_edit_text.html:68 app/templates/admin_new.html:135
+#: app/templates/admin_edit_text.html:73 app/templates/admin_new.html:140
 msgid "BCP 47 language code, e.g. en or pt-BR"
 msgstr "cod de limbă BCP 47, de ex. en sau pt-BR"
 
-#: app/templates/admin_edit_text.html:72 app/templates/admin_new.html:139
+#: app/templates/admin_edit_text.html:77 app/templates/admin_new.html:144
 msgid "Mark attachment(s) as sensitive"
 msgstr "Marchează atașamentele ca fiind sensibile"
 
-#: app/templates/admin_edit_text.html:78
+#: app/templates/admin_edit_text.html:83
 msgid "Current attachments"
 msgstr "Atașamente actuale"
 
-#: app/templates/admin_edit_text.html:79
+#: app/templates/admin_edit_text.html:84
 msgid "Uncheck an attachment to remove it when you submit."
-msgstr ""
-"Debifează un atașament pentru a-l elimina la trimiterea formularului."
+msgstr "Debifează un atașament pentru a-l elimina la trimiterea formularului."
 
-#: app/templates/admin_edit_text.html:95
+#: app/templates/admin_edit_text.html:90
+#: app/templates/components/attachments.html:31
+#: app/templates/components/markdown_bar.html:22
+#: app/templates/components/markdown_bar.html:36
+msgid "Image"
+msgstr "Imagine"
+
+#: app/templates/admin_edit_text.html:100
 msgid "Keep"
 msgstr "Păstrează"
 
-#: app/templates/admin_edit_text.html:104
+#: app/templates/admin_edit_text.html:109
 msgid "Add attachments"
 msgstr "Adaugă atașamente"
 
-#: app/templates/admin_edit_text.html:106 app/templates/admin_new.html:148
+#: app/templates/admin_edit_text.html:111 app/templates/admin_new.html:153
 #, python-format
 msgid "%(filename)s: checking playback in this browser…"
 msgstr "%(filename)s: se verifică redarea în acest browser…"
 
-#: app/templates/admin_edit_text.html:107 app/templates/admin_new.html:149
+#: app/templates/admin_edit_text.html:112 app/templates/admin_new.html:154
 #, python-format
 msgid "%(filename)s: %(details)s — plays in this browser"
 msgstr "%(filename)s: %(details)s — se redă în acest browser"
 
-#: app/templates/admin_edit_text.html:108 app/templates/admin_new.html:150
+#: app/templates/admin_edit_text.html:113 app/templates/admin_new.html:155
 #, python-format
 msgid ""
 "%(filename)s: this browser could not play this file (unsupported "
@@ -388,7 +402,7 @@ msgstr ""
 "neacceptat) — este posibil să fie respins la încărcare. Cea mai sigură "
 "opțiune este reencodarea în H.264/AAC într-un MP4."
 
-#: app/templates/admin_edit_text.html:109 app/templates/admin_new.html:151
+#: app/templates/admin_edit_text.html:114 app/templates/admin_new.html:156
 #, python-format
 msgid ""
 "%(filename)s: couldn't generate a local preview in this browser (this "
@@ -399,12 +413,12 @@ msgstr ""
 "browser (această verificare nu este definitivă — este posibil să se "
 "încarce și să se redea corect; serverul are ultimul cuvânt)."
 
-#: app/templates/admin_edit_text.html:111 app/templates/admin_new.html:153
+#: app/templates/admin_edit_text.html:116 app/templates/admin_new.html:158
 #, python-format
 msgid "Alt text for %(filename)s"
 msgstr "Text alternativ pentru %(filename)s"
 
-#: app/templates/admin_edit_text.html:114
+#: app/templates/admin_edit_text.html:119
 msgid "Submit"
 msgstr "Trimite"
 
@@ -413,37 +427,41 @@ msgstr "Trimite"
 msgid "%(name)s - Inbox"
 msgstr "%(name)s - Mesaje primite"
 
-#: app/templates/admin_inbox.html:20
+#: app/templates/admin_inbox.html:14 app/templates/layout.html:33
+msgid "Inbox"
+msgstr "Mesaje primite"
+
+#: app/templates/admin_inbox.html:22
 msgid "start following people in the lookup section"
 msgstr "începeți să urmăriți persoane în secțiunea de căutare"
 
-#: app/templates/admin_inbox.html:21
+#: app/templates/admin_inbox.html:23
 #, python-format
 msgid "Nothing to see yet, %(link)s."
 msgstr "Nimic de văzut încă, %(link)s."
 
-#: app/templates/admin_inbox.html:28 app/templates/admin_profile.html:17
+#: app/templates/admin_inbox.html:30 app/templates/admin_profile.html:18
 #: app/templates/index.html:34
 msgid "shared"
 msgstr "a distribuit"
 
-#: app/templates/admin_inbox.html:37 app/templates/notifications.html:17
+#: app/templates/admin_inbox.html:39 app/templates/notifications.html:18
 msgid "followed you"
 msgstr "v-a urmărit"
 
-#: app/templates/admin_inbox.html:42
+#: app/templates/admin_inbox.html:44
 msgid "liked one of your posts"
 msgstr "a apreciat una dintre publicațiile dvs."
 
-#: app/templates/admin_mutes.html:6
+#: app/templates/admin_mutes.html:6 app/templates/admin_mutes.html:11
 msgid "Muted accounts"
 msgstr "Conturi amuțite"
 
-#: app/templates/admin_mutes.html:24
+#: app/templates/admin_mutes.html:25
 msgid "No muted accounts."
 msgstr "Niciun cont amuțit."
 
-#: app/templates/admin_mutes.html:31
+#: app/templates/admin_mutes.html:32
 msgid ""
 "Muting is local: nothing is sent to the muted account. Their posts stop "
 "showing up in the stream, and their notifications are hidden."
@@ -456,101 +474,105 @@ msgstr ""
 msgid "%(name)s - New"
 msgstr "%(name)s - Nou"
 
-#: app/templates/admin_new.html:14
+#: app/templates/admin_new.html:13 app/templates/layout.html:31
+msgid "New"
+msgstr "Nou"
+
+#: app/templates/admin_new.html:16
 msgid "In reply to:"
 msgstr "Ca răspuns la:"
 
-#: app/templates/admin_new.html:19
+#: app/templates/admin_new.html:21
 msgid "Quoting:"
 msgstr "Citând:"
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 #: app/templates/object.html:18
 msgid "Note"
 msgstr "Notă"
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 msgid "Article"
 msgstr "Articol"
 
-#: app/templates/admin_new.html:41 app/templates/components/filters.html:22
+#: app/templates/admin_new.html:43 app/templates/components/filters.html:22
 msgid "Question"
 msgstr "Sondaj"
 
-#: app/templates/admin_new.html:42
+#: app/templates/admin_new.html:44
 msgid "Public - sent to followers and visible on the homepage"
 msgstr "Public - trimis către urmăritori și vizibil pe pagina principală"
 
-#: app/templates/admin_new.html:43
+#: app/templates/admin_new.html:45
 msgid "Unlisted - like public, but hidden from the homepage"
 msgstr "Nelistat - ca public, dar ascuns de pe pagina principală"
 
-#: app/templates/admin_new.html:44
+#: app/templates/admin_new.html:46
 msgid "Followers only"
 msgstr "Urmăritori"
 
-#: app/templates/admin_new.html:45
+#: app/templates/admin_new.html:47
 msgid "Direct - only visible for mentioned actors"
 msgstr "Direct - vizibil doar pentru actorii menționați"
 
-#: app/templates/admin_new.html:57
+#: app/templates/admin_new.html:59
 msgid "Visibility"
 msgstr "Vizibilitate"
 
-#: app/templates/admin_new.html:88
+#: app/templates/admin_new.html:93
 msgid "Hey!"
 msgstr "Salut!"
 
-#: app/templates/admin_new.html:95
+#: app/templates/admin_new.html:100
 msgid "Poll type"
 msgstr "Tipul sondajului"
 
-#: app/templates/admin_new.html:97
+#: app/templates/admin_new.html:102
 msgid "single choice"
 msgstr "răspuns unic"
 
-#: app/templates/admin_new.html:98
+#: app/templates/admin_new.html:103
 msgid "multiple choices"
 msgstr "răspunsuri multiple"
 
-#: app/templates/admin_new.html:102
+#: app/templates/admin_new.html:107
 msgid "Poll duration"
 msgstr "Durata sondajului"
 
-#: app/templates/admin_new.html:104
+#: app/templates/admin_new.html:109
 msgid "ends in 5 minutes"
 msgstr "se termină în 5 minute"
 
-#: app/templates/admin_new.html:105
+#: app/templates/admin_new.html:110
 msgid "ends in 30 minutes"
 msgstr "se termină în 30 de minute"
 
-#: app/templates/admin_new.html:106
+#: app/templates/admin_new.html:111
 msgid "ends in 1 hour"
 msgstr "se termină într-o oră"
 
-#: app/templates/admin_new.html:107
+#: app/templates/admin_new.html:112
 msgid "ends in 6 hours"
 msgstr "se termină în 6 ore"
 
-#: app/templates/admin_new.html:108
+#: app/templates/admin_new.html:113
 msgid "ends in 1 day"
 msgstr "se termină într-o zi"
 
-#: app/templates/admin_new.html:113
+#: app/templates/admin_new.html:118
 #, python-format
 msgid "Option %(n)s"
 msgstr "Opțiunea %(n)s"
 
-#: app/templates/admin_new.html:114
+#: app/templates/admin_new.html:119
 msgid "leave empty to disable"
 msgstr "lăsați gol pentru a o dezactiva"
 
-#: app/templates/admin_new.html:146
+#: app/templates/admin_new.html:151
 msgid "Attachments"
 msgstr "Atașamente"
 
-#: app/templates/admin_new.html:155
+#: app/templates/admin_new.html:160
 msgid "Publish"
 msgstr "Publică"
 
@@ -559,22 +581,30 @@ msgstr "Publică"
 msgid "%(name)s - Outbox"
 msgstr "%(name)s - Mesaje trimise"
 
-#: app/templates/admin_outbox.html:21
+#: app/templates/admin_outbox.html:15 app/templates/layout.html:33
+msgid "Outbox"
+msgstr "Mesaje trimise"
+
+#: app/templates/admin_outbox.html:23
 msgid "You shared"
 msgstr "Ați distribuit"
 
-#: app/templates/admin_outbox.html:28
+#: app/templates/admin_outbox.html:30
 msgid "You liked"
 msgstr "Ați apreciat"
 
-#: app/templates/admin_outbox.html:35
+#: app/templates/admin_outbox.html:37
 msgid "You followed"
 msgstr "Ați urmărit"
 
-#: app/templates/admin_profile.html:31
+#: app/templates/admin_profile.html:32
 #: app/templates/components/pagination.html:4
 msgid "See more"
 msgstr "Vezi mai mult"
+
+#: app/templates/admin_stream.html:11 app/templates/layout.html:32
+msgid "Stream"
+msgstr "Flux"
 
 #: app/templates/articles.html:4
 #, python-format
@@ -610,7 +640,7 @@ msgstr "Pagina principală"
 msgid "%(name)s's followers"
 msgstr "Urmăritorii lui %(name)s"
 
-#: app/templates/followers.html:26 app/templates/following.html:26
+#: app/templates/followers.html:27 app/templates/following.html:27
 #, python-format
 msgid "And %(count)s more."
 msgid_plural "And %(count)s more."
@@ -618,7 +648,7 @@ msgstr[0] "Și încă %(count)s."
 msgstr[1] "Și încă %(count)s."
 msgstr[2] "Și încă %(count)s."
 
-#: app/templates/followers.html:32
+#: app/templates/followers.html:33
 msgid "Manage followers"
 msgstr "Gestionează urmăritorii"
 
@@ -627,7 +657,7 @@ msgstr "Gestionează urmăritorii"
 msgid "%(name)s's follows"
 msgstr "Urmăriri ale lui %(name)s"
 
-#: app/templates/following.html:32
+#: app/templates/following.html:33
 msgid "Manage follows"
 msgstr "Gestionează urmăririle"
 
@@ -652,7 +682,12 @@ msgstr "Nimic aici încă — %(link)s."
 msgid "Nothing to see here yet!"
 msgstr "Nimic de văzut aici încă!"
 
-#: app/templates/indieauth_flow.html:20
+#: app/templates/indieauth_flow.html:5 app/templates/indieauth_flow.html:9
+#, python-format
+msgid "Authorize %(name)s"
+msgstr "Autorizează %(name)s"
+
+#: app/templates/indieauth_flow.html:24
 #, python-format
 msgid ""
 "wants you to login%(as_who)s with the following redirect URI: "
@@ -661,11 +696,11 @@ msgstr ""
 "dorește să vă autentificați%(as_who)s cu următorul URI de redirecționare:"
 " <code>%(uri)s</code>."
 
-#: app/templates/indieauth_flow.html:26
+#: app/templates/indieauth_flow.html:30
 msgid "Scopes"
 msgstr "Domenii"
 
-#: app/templates/indieauth_flow.html:41 app/templates/login.html:18
+#: app/templates/indieauth_flow.html:45 app/templates/login.html:21
 msgid "login"
 msgstr "autentificare"
 
@@ -673,76 +708,75 @@ msgstr "autentificare"
 msgid "Skip to content"
 msgstr "Sari la conținut"
 
-#: app/templates/layout.html:30
+#: app/templates/layout.html:28
 msgid "Admin"
 msgstr "Administrare"
 
-#: app/templates/layout.html:32
+#: app/templates/layout.html:30
 msgid "Public"
 msgstr "Public"
 
-#: app/templates/layout.html:33
-msgid "New"
-msgstr "Nou"
-
 #: app/templates/layout.html:34
-msgid "Stream"
-msgstr "Flux"
-
-#: app/templates/layout.html:35
-msgid "Inbox"
-msgstr "Mesaje primite"
-
-#: app/templates/layout.html:35
-msgid "Outbox"
-msgstr "Mesaje trimise"
-
-#: app/templates/layout.html:36
 msgid "DMs"
 msgstr "MD"
 
-#: app/templates/layout.html:37
+#: app/templates/layout.html:35 app/templates/notifications.html:12
 msgid "Notifications"
 msgstr "Notificări"
 
-#: app/templates/layout.html:38 app/templates/lookup.html:16
+#: app/templates/layout.html:35
+#, python-format
+msgid "%(count)s unread"
+msgid_plural "%(count)s unread"
+msgstr[0] "%(count)s necitit"
+msgstr[1] "%(count)s necitite"
+msgstr[2] "%(count)s de necitite"
+
+#: app/templates/layout.html:36 app/templates/lookup.html:11
+#: app/templates/lookup.html:19
 msgid "Lookup"
 msgstr "Căutare"
 
-#: app/templates/layout.html:39
+#: app/templates/layout.html:37
 msgid "Bookmarks"
 msgstr "Favorite"
 
-#: app/templates/layout.html:40
+#: app/templates/layout.html:38
 msgid "Blocks"
 msgstr "Blocări"
 
-#: app/templates/layout.html:41
+#: app/templates/layout.html:39
 msgid "Mutes"
 msgstr "Amuțite"
 
-#: app/templates/layout.html:42
+#: app/templates/layout.html:40
 msgid "Logout"
 msgstr "Deconectare"
 
-#: app/templates/layout.html:60
+#: app/templates/layout.html:61
 #, python-format
 msgid "Powered by %(mbp)s and %(ap)s."
 msgstr "Susținut de %(mbp)s și %(ap)s."
 
-#: app/templates/login.html:3
+#: app/templates/login.html:3 app/templates/login.html:10
 msgid "Login"
 msgstr "Autentificare"
 
-#: app/templates/login.html:11
+#: app/templates/login.html:12
+msgid "Too many failed login attempts. Try again later."
+msgstr ""
+"Prea multe încercări eșuate de autentificare. Încercați din nou mai "
+"târziu."
+
+#: app/templates/login.html:14
 msgid "Invalid password."
 msgstr "Parolă invalidă."
 
-#: app/templates/login.html:16 app/templates/login.html:17
+#: app/templates/login.html:19 app/templates/login.html:20
 msgid "password"
 msgstr "parolă"
 
-#: app/templates/lookup.html:12
+#: app/templates/lookup.html:14
 msgid ""
 "Interact with an ActivityPub object via its URL or look for a user using "
 "<i>@user@domain.tld</i>"
@@ -750,25 +784,29 @@ msgstr ""
 "Interacționați cu un obiect ActivityPub prin URL-ul său sau căutați un "
 "utilizator folosind <i>@utilizator@domeniu.tld</i>"
 
-#: app/templates/lookup.html:28
+#: app/templates/lookup.html:17
+msgid "URL or fediverse handle"
+msgstr "URL sau identificator Fediverse"
+
+#: app/templates/lookup.html:31
 msgid "The remote object is unavailable."
 msgstr "Obiectul de la distanță nu este disponibil."
 
-#: app/templates/lookup.html:30
+#: app/templates/lookup.html:33
 msgid "Missing permissions to fetch the remote object."
 msgstr "Lipsesc permisiunile pentru a prelua obiectul de la distanță."
 
-#: app/templates/lookup.html:32
+#: app/templates/lookup.html:35
 msgid "Lookup timed out, please try refreshing the page."
 msgstr "Căutarea a expirat, încercați să reîmprospătați pagina."
 
-#: app/templates/lookup.html:34
+#: app/templates/lookup.html:37
 msgid "This is not a URL or a fediverse handle (@user@domain.tld)."
 msgstr ""
 "Aceasta nu este un URL sau un identificator fedivers "
 "(@utilizator@domeniu.tld)."
 
-#: app/templates/lookup.html:36
+#: app/templates/lookup.html:39
 msgid "Unexpected error, please check the logs and report an issue if needed."
 msgstr ""
 "Eroare neașteptată, verificați jurnalele și raportați o problemă dacă "
@@ -779,101 +817,101 @@ msgstr ""
 msgid "%(name)s - Notifications"
 msgstr "%(name)s - Notificări"
 
-#: app/templates/notifications.html:20
+#: app/templates/notifications.html:21
 msgid "sent a follow request"
 msgstr "a trimis o cerere de urmărire"
 
-#: app/templates/notifications.html:24
+#: app/templates/notifications.html:25
 msgid "unfollowed you"
 msgstr "nu vă mai urmărește"
 
-#: app/templates/notifications.html:27
+#: app/templates/notifications.html:28
 msgid "accepted your follow request"
 msgstr "a acceptat cererea dvs. de urmărire"
 
-#: app/templates/notifications.html:30
+#: app/templates/notifications.html:31
 msgid "rejected your follow request"
 msgstr "a respins cererea dvs. de urmărire"
 
-#: app/templates/components/actor.html:64 app/templates/notifications.html:33
+#: app/templates/components/actor.html:64 app/templates/notifications.html:34
 msgid "blocked you"
 msgstr "v-a blocat"
 
-#: app/templates/notifications.html:36
+#: app/templates/notifications.html:37
 msgid "unblocked you"
 msgstr "v-a deblocat"
 
-#: app/templates/notifications.html:39
+#: app/templates/notifications.html:40
 msgid "was blocked"
 msgstr "a fost blocat"
 
-#: app/templates/notifications.html:42
+#: app/templates/notifications.html:43
 msgid "was unblocked"
 msgstr "a fost deblocat"
 
-#: app/templates/notifications.html:45
+#: app/templates/notifications.html:46
 msgid "asked to quote a post"
 msgstr "a cerut să citeze o publicație"
 
-#: app/templates/notifications.html:58
+#: app/templates/notifications.html:59
 msgid "quoted a post"
 msgstr "a citat o publicație"
 
-#: app/templates/notifications.html:64
+#: app/templates/notifications.html:65
 msgid "sent a report"
 msgstr "a trimis un raport"
 
-#: app/templates/notifications.html:75
+#: app/templates/notifications.html:76
 msgid "has moved to"
 msgstr "s-a mutat la"
 
-#: app/templates/notifications.html:82
+#: app/templates/notifications.html:83
 msgid "liked a post"
 msgstr "a apreciat o publicație"
 
-#: app/templates/notifications.html:85
+#: app/templates/notifications.html:86
 msgid "unliked a post"
 msgstr "nu mai apreciază o publicație"
 
-#: app/templates/notifications.html:88
+#: app/templates/notifications.html:89
 msgid "shared a post"
 msgstr "a distribuit o publicație"
 
-#: app/templates/notifications.html:91
+#: app/templates/notifications.html:92
 msgid "unshared a post"
 msgstr "nu mai distribuie o publicație"
 
-#: app/templates/notifications.html:94
+#: app/templates/notifications.html:95
 msgid "mentioned you"
 msgstr "v-a menționat"
 
-#: app/templates/notifications.html:101
+#: app/templates/notifications.html:102
 #, python-format
 msgid "new webmention from %(source)s"
 msgstr "webmention nou de la %(source)s"
 
-#: app/templates/notifications.html:109
+#: app/templates/notifications.html:110
 #, python-format
 msgid "updated webmention from %(source)s"
 msgstr "webmention actualizat de la %(source)s"
 
-#: app/templates/notifications.html:113
+#: app/templates/notifications.html:114
 msgid "published a new post"
 msgstr "a publicat o postare nouă"
 
-#: app/templates/notifications.html:116
+#: app/templates/notifications.html:117
 msgid "edited a post"
 msgstr "a editat o postare"
 
-#: app/templates/notifications.html:120
+#: app/templates/notifications.html:121
 msgid "a poll has ended"
 msgstr "un sondaj s-a încheiat"
 
-#: app/templates/components/actor.html:18 app/templates/notifications.html:122
+#: app/templates/components/actor.html:18 app/templates/notifications.html:123
 msgid "new"
 msgstr "nou"
 
-#: app/templates/notifications.html:130
+#: app/templates/notifications.html:131
 #, python-format
 msgid "deleted webmention from %(source)s"
 msgstr "webmention șters de la %(source)s"
@@ -1409,11 +1447,6 @@ msgstr "url"
 #: app/templates/components/markdown_bar.html:22
 msgid "alt text"
 msgstr "text alternativ"
-
-#: app/templates/components/markdown_bar.html:22
-#: app/templates/components/markdown_bar.html:36
-msgid "Image"
-msgstr "Imagine"
 
 #: app/templates/components/markdown_bar.html:22
 msgid "img"

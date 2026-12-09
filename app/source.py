@@ -1,3 +1,4 @@
+import html
 import re
 import typing
 
@@ -91,7 +92,11 @@ class CustomRenderer(HTMLRenderer):
 
         self.tags.append(dict(type="Mention", href=actor.ap_id, name=mention))
 
-        link = f'<span class="h-card"><a href="{actor.url}" class="u-url mention">{actor.handle}</a></span>{suffix}'  # noqa: E501
+        # Both values come from the remote actor document.
+        url = actor.url or ""
+        if not url.startswith(("https://", "http://")):
+            url = actor.ap_id
+        link = f'<span class="h-card"><a href="{html.escape(url)}" class="u-url mention">{html.escape(actor.handle)}</a></span>{suffix}'  # noqa: E501
         return link
 
     def render_hashtag(self, token: Hashtag) -> str:

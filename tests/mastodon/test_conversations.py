@@ -161,3 +161,28 @@ async def test_conversations_read_not_found(
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_conversations_ignore_direct_notes_not_addressed_to_us(
+    client: TestClient,
+    db,
+    async_db_session: AsyncSession,
+    respx_mock: respx.MockRouter,
+) -> None:
+    # Any federated sender can store a DM-visibility note addressed to a third
+    # party; those must not become conversations (nor cost a query each).
+    ra = setup_remote_actor(respx_mock, base_url="https://example.com")
+    actor = factories.ActorFactory.from_remote_actor(ra)
+    stray = setup_inbox_note(actor, content="psst", to=["https://other.example/u"])
+    stray.ap_context = "https://example.com/ctx/stray"
+    mine = setup_inbox_note(actor, content="for you", to=[LOCAL_ACTOR.ap_id])
+    mine.ap_context = "https://example.com/ctx/mine"
+    db.commit()
+
+    token = await _make_access_token(async_db_session, "read:statuses")
+    response = client.get(
+        "/api/v1/conversations", headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert [c["id"] for c in response.json()] == [ids.encode_inbox_id(mine)]

@@ -40,6 +40,11 @@ jobs:
         run: |
           poetry run inv lint
 
+      # .mo catalogs are gitignored; locale negotiation only sees compiled ones.
+      - name: Compile translations
+        run: |
+          poetry run inv compile-translations
+
       - name: Run test suite
         run: |
           poetry run inv tests
