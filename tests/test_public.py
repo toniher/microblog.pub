@@ -866,3 +866,43 @@ async def test_private_post_html_page_with_read_token(
     assert response.status_code == 200
     assert "secret" in response.text
     assert client.get(path, headers={"Accept": "text/html"}).status_code == 404
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "visibility,deleted,status",
+    [
+        (ap.VisibilityEnum.PUBLIC, False, 200),
+        (ap.VisibilityEnum.UNLISTED, False, 200),
+        (ap.VisibilityEnum.PUBLIC, True, 404),
+        (ap.VisibilityEnum.FOLLOWERS_ONLY, False, 404),
+        (ap.VisibilityEnum.DIRECT, False, 404),
+    ],
+)
+async def test_remote_interaction_page_only_shows_public_live_posts(
+    client: TestClient,
+    async_db_session: AsyncSession,
+    visibility: ap.VisibilityEnum,
+    deleted: bool,
+    status: int,
+) -> None:
+    from activitypub import boxes
+    from activitypub.ap_object import ObjectType
+
+    _, obj = await boxes.send_create(
+        async_db_session,
+        ObjectType.NOTE.value,
+        "secret words",
+        uploads=[],
+        in_reply_to=None,
+        visibility=visibility,
+    )
+    if deleted:
+        await boxes.send_delete(async_db_session, obj.ap_id)
+        await async_db_session.commit()
+
+    response = client.get("/remote_interaction", params={"ap_id": obj.ap_id})
+
+    assert response.status_code == status
+    if status == 404:
+        assert "secret words" not in response.text

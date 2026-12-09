@@ -6,6 +6,7 @@ from urllib.parse import quote
 from urllib.parse import urlsplit
 
 import httpx
+import itsdangerous
 from cachetools import TTLCache
 from fastapi import APIRouter
 from fastapi import Cookie
@@ -295,6 +296,29 @@ def _new_form_context(
     }
 
 
+async def _fetch_and_save_unknown_object(
+    db_session: AsyncSession, ap_id: str, csrf_token: str | None
+) -> None:
+    """`GET /admin/new` may have to import the object being replied to/quoted
+    (e.g. from a lookup result). That is a write driven by a link, so it needs
+    the CSRF token that the reply/quote buttons carry; a cross-site link to a
+    logged-in admin doesn't have one."""
+    try:
+        config.csrf_serializer.loads(
+            csrf_token or "", max_age=config.CONFIG.csrf_token_exp
+        )
+    except itsdangerous.BadData:
+        raise HTTPException(status_code=403, detail="Missing or expired CSRF token")
+
+    logger.info(f"Saving unknown object {ap_id}")
+    raw_object = await ap.fetch(ap_id)
+    # Don't store whatever a URL happens to serve under another identity.
+    if ap.get_id(raw_object) != ap_id:
+        raise HTTPException(status_code=400, detail="Object id mismatch")
+    await boxes.save_object_to_inbox(db_session, raw_object)
+    await db_session.commit()
+
+
 @router.get("/new")
 async def admin_new(
     request: Request,
@@ -303,6 +327,7 @@ async def admin_new(
     quote_of: str | None = None,
     with_content: str | None = None,
     with_visibility: str | None = None,
+    csrf_token: str | None = None,
     db_session: AsyncSession = Depends(get_db_session),
 ) -> templates.TemplateResponse:
     content = ""
@@ -311,10 +336,7 @@ async def admin_new(
     if quote_of:
         quoted_object = await boxes.get_anybox_object_by_ap_id(db_session, quote_of)
         if not quoted_object:
-            logger.info(f"Saving unknwown object {quote_of}")
-            raw_object = await ap.fetch(quote_of)
-            await boxes.save_object_to_inbox(db_session, raw_object)
-            await db_session.commit()
+            await _fetch_and_save_unknown_object(db_session, quote_of, csrf_token)
             quoted_object = await boxes.get_anybox_object_by_ap_id(db_session, quote_of)
         if not quoted_object:
             raise ValueError(f"Unknown object {quote_of=}")
@@ -325,10 +347,7 @@ async def admin_new(
             db_session, in_reply_to
         )
         if not in_reply_to_object:
-            logger.info(f"Saving unknwown object {in_reply_to}")
-            raw_object = await ap.fetch(in_reply_to)
-            await boxes.save_object_to_inbox(db_session, raw_object)
-            await db_session.commit()
+            await _fetch_and_save_unknown_object(db_session, in_reply_to, csrf_token)
             in_reply_to_object = await boxes.get_anybox_object_by_ap_id(
                 db_session, in_reply_to
             )

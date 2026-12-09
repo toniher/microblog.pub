@@ -1575,7 +1575,14 @@ async def remote_interaction(
         db_session,
         ap_id,
     )
-    if not outbox_object:
+    # Anonymous page: same exposure as the public object routes, so no deleted
+    # (the row keeps its content) or private objects.
+    if (
+        not outbox_object
+        or outbox_object.is_deleted
+        or outbox_object.visibility
+        not in (ap.VisibilityEnum.PUBLIC, ap.VisibilityEnum.UNLISTED)
+    ):
         raise HTTPException(status_code=404)
 
     return await templates.render_template(

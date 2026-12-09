@@ -230,6 +230,7 @@
 {% macro admin_reply_button(request, csrf_token, ap_object_id) %}
 <form action="{{ BASE_URL }}/admin/new"  method="GET">
 <input type="hidden" name="in_reply_to" value="{{ ap_object_id }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <button type="submit">{{ _("reply") }}</button>
 </form>
 {% endmacro %}
@@ -237,6 +238,7 @@
 {% macro admin_quote_button(request, csrf_token, ap_object_id) %}
 <form action="{{ BASE_URL }}/admin/new"  method="GET">
 <input type="hidden" name="quote_of" value="{{ ap_object_id }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 <button type="submit">{{ _("quote") }}</button>
 </form>
 {% endmacro %}

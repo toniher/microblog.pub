@@ -5,6 +5,7 @@ from typing import Any
 from typing import Iterator
 from uuid import uuid4
 
+import httpx
 import pytest
 import respx
 import starlette
@@ -1753,3 +1754,64 @@ def _fake_request(cookies: dict[str, str]) -> Any:
     request = _Request()
     request.cookies = cookies  # type: ignore[attr-defined]
     return request
+
+
+def test_admin_new_does_not_import_remote_objects_without_csrf_token(
+    client: TestClient, respx_mock: respx.MockRouter
+) -> None:
+    # A cross-site link carries the admin cookie (SameSite=Lax top-level GET)
+    # but not the per-page CSRF token: it must not trigger a fetch or a write.
+    url = "https://remote.example/o/1"
+    route = respx_mock.get(url)
+    for param in ("quote_of", "in_reply_to"):
+        response = client.get(
+            "/admin/new",
+            params={param: url},
+            cookies=generate_admin_session_cookies(),
+        )
+        assert response.status_code == 403
+    assert not route.called
+
+
+def test_admin_new_imports_remote_object_with_csrf_token(
+    db: Session, client: TestClient, respx_mock: respx.MockRouter
+) -> None:
+    from activitypub.tests import factories
+    from tests.utils import setup_remote_actor
+
+    actor = factories.ActorFactory.from_remote_actor(
+        factories.RemoteActorFactory(
+            base_url="https://remote.example", username="toto", public_key="pk"
+        )
+    )
+    note = factories.build_note_object(from_remote_actor=actor, content="quote me")
+    respx_mock.get(note["id"]).mock(return_value=httpx.Response(200, json=note))
+    setup_remote_actor(respx_mock, base_url="https://remote.example")
+
+    response = client.get(
+        "/admin/new",
+        params={"quote_of": note["id"], "csrf_token": generate_csrf_token()},
+        cookies=generate_admin_session_cookies(),
+    )
+
+    assert response.status_code == 200
+
+
+def test_admin_new_refuses_object_served_under_another_id(
+    client: TestClient, respx_mock: respx.MockRouter
+) -> None:
+    from activitypub.tests import factories
+    from tests.utils import setup_remote_actor
+
+    actor = factories.ActorFactory.from_remote_actor(setup_remote_actor(respx_mock))
+    note = factories.build_note_object(from_remote_actor=actor)
+    url = "https://remote.example/other/url"
+    respx_mock.get(url).mock(return_value=httpx.Response(200, json=note))
+
+    response = client.get(
+        "/admin/new",
+        params={"in_reply_to": url, "csrf_token": generate_csrf_token()},
+        cookies=generate_admin_session_cookies(),
+    )
+
+    assert response.status_code == 400
