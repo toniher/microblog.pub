@@ -88,7 +88,8 @@ class _GuardedBackend(httpcore.AnyIOBackend):
                 )
             except httpcore.ConnectError as exc:
                 last_exc = exc
-        assert last_exc is not None
+        if last_exc is None:  # no address to try; not an assert, `-O` strips those
+            raise httpcore.ConnectError(f"No address to connect to for {host}")
         raise last_exc
 
 
@@ -103,7 +104,8 @@ class _GuardedTransport(httpx.AsyncHTTPTransport):
         super().__init__(**kwargs)
         pool = self._pool
         # Fail loudly, not open, if a httpcore/httpx upgrade changes this.
-        assert isinstance(pool, httpcore.AsyncConnectionPool)
+        if not isinstance(pool, httpcore.AsyncConnectionPool):
+            raise RuntimeError(f"Unexpected httpx connection pool: {type(pool)!r}")
         pool._network_backend = _GuardedBackend()
 
 
