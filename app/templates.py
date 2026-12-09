@@ -48,6 +48,7 @@ from app.utils import privacy_replace
 from app.utils.datetime import now
 from app.utils.highlight import HIGHLIGHT_CSS
 from app.utils.highlight import highlight
+from app.utils.url import is_local_url
 
 _templates = Jinja2Templates(
     directory=["data/templates", "app/templates"],  # type: ignore  # bad typing
@@ -410,8 +411,7 @@ def _clean_html(html: str, note: Object) -> str:
     # never outlive its signatures.
     key = (
         html,
-        note.ap_id.startswith(config.ID),
-        note.ap_id.startswith(BASE_URL),
+        is_local_url(note.ap_id),
         tuple(emoji_key),
         current_expiry(),
     )
@@ -434,14 +434,14 @@ def _clean_html_uncached(html: str, note: Object) -> str:
                 tags=ALLOWED_TAGS,
                 attributes=(
                     _allow_all_attributes
-                    if note.ap_id.startswith(config.ID)
+                    if is_local_url(note.ap_id)
                     else ALLOWED_ATTRIBUTES
                 ),
                 strip=True,
             ),
             note,
         ),
-        is_local=note.ap_id.startswith(BASE_URL),
+        is_local=is_local_url(note.ap_id),
     )
 
 

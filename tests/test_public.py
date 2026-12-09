@@ -805,7 +805,11 @@ def test_c2s_inbox__pages_without_overlap(
     db.execute(update(activitypub.models.InboxObject).values(ap_type="Create"))
     db.commit()
 
-    app.dependency_overrides[indieauth.enforce_access_token] = lambda: None
+    app.dependency_overrides[indieauth.enforce_access_token] = (
+        lambda: indieauth.AccessTokenInfo(
+            scopes=["read"], client_id=None, access_token="t", exp=0
+        )
+    )
     try:
         first = client.get("/inbox?page=true").json()
         assert len(first["orderedItems"]) == 20

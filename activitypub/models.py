@@ -41,6 +41,7 @@ from app.database import Base
 from app.utils import search_text
 from app.utils.datetime import as_utc
 from app.utils.datetime import now
+from app.utils.url import is_local_url
 
 
 class Actor(Base, BaseActor):
@@ -404,7 +405,7 @@ class InboxObject(Base, BaseObject):
         return bool(
             self.quote_is_verified
             and self.quote_authorization_ap_id
-            and self.quote_authorization_ap_id.startswith(BASE_URL)
+            and is_local_url(self.quote_authorization_ap_id)
         )
 
 

@@ -17,10 +17,10 @@ from activitypub.actor import RemoteActor
 from activitypub.actor import resolve_handle
 
 # TODO: What can we refactor in the library from these imports and config?
-from app.config import ID
 from app.media import proxied_media_url
 from app.utils.datetime import now
 from app.utils.datetime import parse_isoformat
+from app.utils.url import is_local_url
 
 
 # TODO implement supported ap_types as an ENUMERATOR
@@ -313,7 +313,7 @@ class Object:
             return False
 
         return bool(
-            self.in_reply_to.startswith(ID) and self.content  # Hide votes from Question
+            is_local_url(self.in_reply_to) and self.content  # Hide votes from Question
         )
 
     @property

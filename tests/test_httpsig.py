@@ -185,7 +185,7 @@ async def test_httpsig_checker__with_invvalid_signature(
         json_response = response.json()
 
     assert json_response["has_valid_signature"] is False
-    assert json_response["signed_by_ap_actor_id"] == ra.ap_id
+    assert json_response["signed_by_ap_actor_id"] is None
 
 
 async def _post_signed(auth: httpsig.HTTPXSigAuth) -> dict[str, Any]:

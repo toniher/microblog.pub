@@ -76,6 +76,7 @@ from app.mastodon import streaming
 from app.mastodon import timelines
 from app.mastodon.errors import MastodonError
 from app.mastodon.http import is_json_request
+from app.mastodon.scopes import has_scope
 from app.mastodon.scopes import require_scope
 from app.uploads import IncompatibleMediaError
 from app.uploads import UploadTooLargeError
@@ -1254,11 +1255,11 @@ async def accounts_lists(
 
 async def _is_authenticated_admin(request: Request, db_session: AsyncSession) -> bool:
     """Every valid access token belongs to the single owner (no
-    client_credentials/multi-user support — see PR-0b's security fix), so a
-    valid token always means "the admin is asking".
+    client_credentials/multi-user support — see PR-0b's security fix), but a
+    token only sees private statuses if it was granted read access to them.
     """
     token_info = await check_access_token(request, db_session)
-    return token_info is not None
+    return token_info is not None and has_scope(token_info, "read:statuses")
 
 
 async def _get_visible_status_or_404(

@@ -92,6 +92,7 @@ from app.mastodon.errors import MastodonError
 from app.mastodon.errors import mastodon_error_handler
 from app.mastodon.oauth import router as mastodon_oauth_router
 from app.mastodon.router import router as mastodon_router
+from app.mastodon.scopes import has_scope
 from app.mastodon.streaming import hub as mastodon_streaming_hub
 from app.mastodon.streaming import router as mastodon_streaming_router
 from app.redirect import redirect
@@ -756,7 +757,9 @@ async def outbox(
         db_session,
     )
     post_types = ["Create", "Note", "Article", "Announce"]
-    public_only = False if maybe_access_token_info else True
+    public_only = not (
+        maybe_access_token_info and has_scope(maybe_access_token_info, "read:statuses")
+    )
     outbox_objects = await boxes.fetch_outbox(
         db_session, post_types, public_only=public_only
     )
@@ -784,6 +787,12 @@ async def post_outbox(
         indieauth.enforce_access_token
     ),
 ) -> ActivityPubResponse:
+    # Micropub's `create` or Mastodon's `write:statuses`: a token granted for
+    # e.g. media uploads or push must not publish as the owner.
+    if "create" not in access_token_info.scopes and not has_scope(
+        access_token_info, "write:statuses"
+    ):
+        raise HTTPException(status_code=403, detail="Insufficient scope")
     payload = await request.json()
     logger.info(f"{payload=}")
 
@@ -894,8 +903,7 @@ async def _check_outbox_object_acl(
         request,
         db_session,
     )
-    if maybe_access_token_info:
-        # TODO: check scopes
+    if maybe_access_token_info and has_scope(maybe_access_token_info, "read:statuses"):
         return None
 
     if ap_object.visibility in [
@@ -1415,6 +1423,8 @@ async def get_inbox(
     page: bool | None = None,
     next_cursor: str | None = None,
 ) -> ActivityPubResponse:
+    if not has_scope(access_token_info, "read:statuses"):
+        raise HTTPException(status_code=403, detail="Insufficient scope")
     where = [
         activitypub.models.InboxObject.ap_type.in_(
             ["Create", "Follow", "Like", "Announce", "Undo", "Update"]

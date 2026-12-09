@@ -317,11 +317,14 @@ async def httpsig_checker(
 
     httpsig_info = HTTPSigInfo(
         has_valid_signature=has_valid_signature,
-        signed_by_ap_actor_id=k.owner,
+        # An invalid signature proves nothing about the claimed signer: the
+        # followers-only/direct ACL relies on this being None in that case.
+        signed_by_ap_actor_id=k.owner if has_valid_signature else None,
         server=server,
         fetched_actor=fetched_actor if has_valid_signature else None,
     )
-    logger.info(f"Valid HTTP signature for {httpsig_info.signed_by_ap_actor_id}")
+    if has_valid_signature:
+        logger.info(f"Valid HTTP signature for {k.owner}")
     return httpsig_info
 
 

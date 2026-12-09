@@ -3,6 +3,7 @@ import time
 
 from app.config import BASE_URL
 from app.config import hmac_sha256
+from app.utils.url import is_local_url
 
 SUPPORTED_RESIZE = [50, 740]
 # Proxy links are signed with an expiry counted in days (EXPIRY_PERIOD).
@@ -62,7 +63,7 @@ def current_expiry() -> int:
 
 
 def proxied_media_url(url: str) -> str:
-    if url.startswith(BASE_URL):
+    if is_local_url(url):
         return url
     expires = current_expiry()
     sig = proxied_media_sig(expires, url)
@@ -77,6 +78,6 @@ def proxied_media_url(url: str) -> str:
 def resized_media_url(url: str, size: int) -> str:
     if size not in SUPPORTED_RESIZE:
         raise ValueError(f"Unsupported resize {size}")
-    if url.startswith(BASE_URL):
+    if is_local_url(url):
         return url
     return proxied_media_url(url) + f"/{size}"

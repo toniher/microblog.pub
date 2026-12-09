@@ -42,3 +42,17 @@ def test_is_url_valid__rejects_if_any_resolved_address_is_internal(
 
     monkeypatch.setattr(url_utils, "_resolve", lambda host, port: ("93.184.216.34",))
     assert url_utils.is_url_valid("https://public.example/") is True
+
+
+@pytest.mark.parametrize(
+    "url,expected",
+    [
+        (url_utils.BASE_URL, True),
+        (url_utils.BASE_URL + "/o/123", True),
+        (url_utils.BASE_URL + ".attacker.net/o/123", False),
+        (url_utils.BASE_URL + "evil.example/o/123", False),
+        ("https://remote.example/o/123", False),
+    ],
+)
+def test_is_local_url(url: str, expected: bool) -> None:
+    assert url_utils.is_local_url(url) is expected

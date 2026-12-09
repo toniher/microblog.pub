@@ -6,8 +6,15 @@ from urllib.parse import urlparse
 
 from loguru import logger
 
+from app.config import BASE_URL
 from app.config import BLOCKED_SERVERS
 from app.config import DEBUG
+
+
+def is_local_url(url: str) -> bool:
+    """True for this instance's own URLs. A bare prefix check would also accept
+    look-alike hosts such as `https://example.com.attacker.net/`."""
+    return url == BASE_URL or url.startswith(BASE_URL + "/")
 
 
 def make_abs(url: str | None, parent: str) -> str | None:
