@@ -171,17 +171,22 @@ class CustomMiddleware:
                 headers["x-xss-protection"] = "1; mode=block"
                 headers["x-frame-options"] = "DENY"
                 headers["permissions-policy"] = "interest-cohort=()"
-                headers["content-security-policy"] = (
-                    (
-                        f"default-src 'self'; "
-                        f"style-src 'self' 'sha256-{HIGHLIGHT_CSS_HASH}'; "
-                        f"frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+                if scope["path"].startswith(("/proxy/media/", "/attachments/")):
+                    # Remote/uploaded bytes: never run anything, even under a
+                    # custom CSP (see media.safe_media_headers).
+                    headers["content-security-policy"] = media.UNTRUSTED_MEDIA_CSP
+                else:
+                    headers["content-security-policy"] = (
+                        (
+                            f"default-src 'self'; "
+                            f"style-src 'self' 'sha256-{HIGHLIGHT_CSS_HASH}'; "
+                            f"frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+                        )
+                        if not config.CUSTOM_CONTENT_SECURITY_POLICY
+                        else config.CUSTOM_CONTENT_SECURITY_POLICY.format(
+                            HIGHLIGHT_CSS_HASH=HIGHLIGHT_CSS_HASH
+                        )
                     )
-                    if not config.CUSTOM_CONTENT_SECURITY_POLICY
-                    else config.CUSTOM_CONTENT_SECURITY_POLICY.format(
-                        HIGHLIGHT_CSS_HASH=HIGHLIGHT_CSS_HASH
-                    )
-                )
                 if not DEBUG:
                     headers["strict-transport-security"] = "max-age=63072000;"
 
@@ -1721,10 +1726,6 @@ def _filter_proxy_resp_headers(
     }
 
 
-def _strip_content_type(headers: dict[str, str]) -> dict[str, str]:
-    return {k: v for k, v in headers.items() if k.lower() != "content-type"}
-
-
 def _add_cache_control(
     headers: dict[str, str], status_code: int = 200
 ) -> dict[str, str]:
@@ -1765,16 +1766,20 @@ async def serve_proxy_media(
             status_code=proxy_resp.status_code,
         )
 
+    # Never pass the remote Content-Type through: it is served from our origin.
+    media_type, safe_headers = media.safe_media_headers(
+        proxy_resp.headers.get("content-type")
+    )
     return StreamingResponse(
         proxy_resp.aiter_raw(),
         status_code=proxy_resp.status_code,
+        media_type=media_type,
         headers=_add_cache_control(
             _filter_proxy_resp_headers(
                 proxy_resp,
                 [
                     "content-encoding",
                     "content-length",
-                    "content-type",
                     "content-range",
                     "accept-ranges",
                     "etag",
@@ -1782,7 +1787,8 @@ async def serve_proxy_media(
                     "date",
                     "last-modified",
                 ],
-            ),
+            )
+            | safe_headers,
             proxy_resp.status_code,
         ),
         background=BackgroundTask(proxy_resp.aclose),
@@ -1872,7 +1878,6 @@ async def serve_proxy_media_resized(
         _filter_proxy_resp_headers(
             proxy_resp,
             [
-                "content-type",
                 "etag",
                 "expires",
                 "last-modified",
@@ -1894,23 +1899,25 @@ async def serve_proxy_media_resized(
             _RESIZED_CACHE[(url, size, is_webp_supported)] = (
                 resized_content,
                 resized_mimetype,
-                _strip_content_type(proxy_resp_headers),
+                proxy_resp_headers,
             )
         return PlainTextResponse(
             resized_content,
             media_type=resized_mimetype,
-            headers=_strip_content_type(proxy_resp_headers),
-        )
-    except ValueError:
-        return PlainTextResponse(
-            proxy_resp.content,
             headers=proxy_resp_headers,
         )
-    except Exception:
-        logger.exception(f"Failed to resize {url} on the fly")
+    except Exception as exc:
+        if not isinstance(exc, ValueError):
+            logger.exception(f"Failed to resize {url} on the fly")
+        # Not a resizable image: serve the original bytes, but never with the
+        # remote Content-Type (it is served from our origin).
+        media_type, safe_headers = media.safe_media_headers(
+            proxy_resp.headers.get("content-type")
+        )
         return PlainTextResponse(
             proxy_resp.content,
-            headers=proxy_resp_headers,
+            media_type=media_type,
+            headers=proxy_resp_headers | safe_headers,
         )
 
 
@@ -1930,10 +1937,12 @@ async def serve_attachment(
     if not upload:
         raise HTTPException(status_code=404)
 
+    # The stored type is whatever the uploading client declared.
+    media_type, safe_headers = media.safe_media_headers(upload.content_type)
     return FileResponse(
         UPLOAD_DIR / content_hash,
-        media_type=upload.content_type,
-        headers={"Cache-Control": "max-age=31536000"},
+        media_type=media_type,
+        headers={"Cache-Control": "max-age=31536000"} | safe_headers,
     )
 
 
@@ -1972,10 +1981,11 @@ async def serve_attachment_thumbnail(
             headers=headers,
         )
     else:
+        media_type, safe_headers = media.safe_media_headers(upload.content_type)
         return FileResponse(
             UPLOAD_DIR / content_hash,
-            media_type=upload.content_type,
-            headers=headers,
+            media_type=media_type,
+            headers=headers | safe_headers,
         )
 
 

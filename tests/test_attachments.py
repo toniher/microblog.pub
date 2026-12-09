@@ -55,6 +55,43 @@ async def test_attachment_supports_range_requests(
 
 
 @pytest.mark.asyncio
+async def test_image_attachment_served_inline_and_sandboxed(
+    client: TestClient, async_db_session: AsyncSession
+) -> None:
+    path = await _upload_png(client, async_db_session)
+
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+    assert "content-disposition" not in response.headers
+    assert "sandbox" in response.headers["content-security-policy"]
+
+
+@pytest.mark.asyncio
+async def test_html_attachment_is_not_served_as_html(
+    client: TestClient, async_db_session: AsyncSession
+) -> None:
+    # The upload's Content-Type is client-declared and the file is served from
+    # the instance's origin: HTML/script must never render there.
+    token = await _make_access_token(async_db_session, "write:media")
+    response = client.post(
+        "/api/v2/media",
+        headers={"Authorization": f"Bearer {token}"},
+        files={"file": ("x.html", b"<script>alert(1)</script>", "text/html")},
+    )
+    assert response.status_code == 200
+    path = urlparse(response.json()["url"]).path
+
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/octet-stream"
+    assert response.headers["content-disposition"] == "attachment"
+    assert "sandbox" in response.headers["content-security-policy"]
+
+
+@pytest.mark.asyncio
 async def test_attachment_thumbnail_served_as_webp_without_accept_header(
     client: TestClient, async_db_session: AsyncSession
 ) -> None:

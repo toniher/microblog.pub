@@ -225,6 +225,75 @@ def test_clean_html_is_memoized_per_expiry_bucket_and_inputs(
     assert str(media.current_expiry()) in after
 
 
+@pytest.mark.parametrize(
+    "upstream_type,expected_type,is_download",
+    [
+        ("text/html; charset=utf-8", "application/octet-stream", True),
+        ("application/javascript", "application/octet-stream", True),
+        ("image/svg+xml", "application/octet-stream", True),
+        ("image/png", "image/png", False),
+    ],
+)
+def test_proxy_media_never_serves_remote_active_content_type(
+    client: TestClient,
+    respx_mock,
+    upstream_type: str,
+    expected_type: str,
+    is_download: bool,
+) -> None:
+    # The proxy serves remote bytes from the instance's own origin, so a
+    # remote text/html or script type must never be passed through.
+    import httpx
+
+    url = f"https://example.com/active-{expected_type.replace('/', '-')}-{is_download}"
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(
+            200,
+            content=b"<script>alert(1)</script>",
+            headers={"content-type": upstream_type},
+        )
+    )
+    path = media.proxied_media_url(url).removeprefix(config.BASE_URL)
+
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == expected_type
+    assert ("content-disposition" in response.headers) is is_download
+    assert response.headers["content-security-policy"] == media.UNTRUSTED_MEDIA_CSP
+
+
+def test_proxy_media_resized_fallback_never_serves_remote_html(
+    client: TestClient, respx_mock
+) -> None:
+    # Not an image, so resizing fails and the original bytes are served.
+    import httpx
+
+    url = "https://example.com/not-an-image.html"
+    respx_mock.get(url).mock(
+        return_value=httpx.Response(
+            200,
+            content=b"<script>alert(1)</script>",
+            headers={"content-type": "text/html"},
+        )
+    )
+    path = media.resized_media_url(url, 50).removeprefix(config.BASE_URL)
+
+    response = client.get(path)
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/octet-stream"
+    assert response.headers["content-disposition"] == "attachment"
+    assert response.headers["content-security-policy"] == media.UNTRUSTED_MEDIA_CSP
+
+
+def test_regular_pages_keep_the_default_csp(client: TestClient) -> None:
+    response = client.get("/")
+
+    assert "sandbox" not in response.headers["content-security-policy"]
+    assert "default-src 'self'" in response.headers["content-security-policy"]
+
+
 @pytest.mark.parametrize("accept", ["image/webp,*/*", "*/*"])
 def test_proxy_media_resized_varies_on_accept(
     client: TestClient, respx_mock, accept: str
