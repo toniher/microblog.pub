@@ -598,7 +598,7 @@ msgstr "Heu seguit"
 #: app/templates/admin_profile.html:32
 #: app/templates/components/pagination.html:4
 msgid "See more"
-msgstr "Veure’n més"
+msgstr "Mostra’n més"
 
 #: app/templates/admin_stream.html:11 app/templates/layout.html:32
 msgid "Stream"
