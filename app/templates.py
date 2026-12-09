@@ -30,6 +30,7 @@ from activitypub import activitypub as ap
 from activitypub.actor import LOCAL_ACTOR
 from activitypub.ap_object import Attachment
 from activitypub.ap_object import Object
+from activitypub.ap_object import poll_item_votes
 from app import config
 from app import i18n
 from app import models
@@ -395,8 +396,9 @@ _CLEAN_HTML_CACHE: MutableMapping[tuple, str] = LRUCache(
 def _clean_html(html: str, note: Object) -> str:
     """Memoized: the same notes and actors render on every page view, and
     each pass is several html5lib parses (bleach, highlight, ...)."""
-    if html is None:
-        logger.error(f"{html=} for {note.ap_id}/{note.ap_object}")
+    if not isinstance(html, str):  # remote-controlled (poll names, summaries...)
+        if html is not None:
+            logger.warning(f"Not rendering non-string HTML for {note.ap_id}")
         return ""
 
     emoji_key = []
@@ -499,7 +501,7 @@ def _replace_custom_emojis(content: str, note: Object) -> str:
         if tag.get("type") == "Emoji":
             try:
                 idx[tag["name"]] = proxied_media_url(tag["icon"]["url"])
-            except KeyError:
+            except (KeyError, TypeError, AttributeError):
                 logger.warning(f"Failed to parse custom emoji {tag=}")
                 continue
 
@@ -538,15 +540,16 @@ def _emojify(text: str, is_local: bool) -> str:
 
 
 def _poll_item_pct(item: ap.RawObject, voters_count: int) -> int:
-    if voters_count == 0:
+    if not isinstance(voters_count, int) or voters_count <= 0:
         return 0
 
-    return int(item["replies"]["totalItems"] * 100 / voters_count)
+    return min(100, int(poll_item_votes(item) * 100 / voters_count))
 
 
 _templates.env.filters["domain"] = _filter_domain
 _templates.env.filters["media_proxy_url"] = _media_proxy_url
 _templates.env.filters["clean_html"] = _clean_html
+_templates.env.filters["poll_item_votes"] = poll_item_votes
 _templates.env.filters["clean_html_wm"] = _clean_html_wm
 _templates.env.filters["timeago"] = _timeago
 _templates.env.filters["format_date"] = _format_date

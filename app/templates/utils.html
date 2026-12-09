@@ -199,7 +199,7 @@
                     </label>
                     {% endif %}
 
-                    <span class="float-right">{{ pct }}% <span class="muted">({% trans count=item.replies.totalItems %}{{ count }} vote{% pluralize %}{{ count }} votes{% endtrans %})</span></span>
+                    <span class="float-right">{{ pct }}% <span class="muted">({% trans count=item | poll_item_votes %}{{ count }} vote{% pluralize %}{{ count }} votes{% endtrans %})</span></span>
                 </p>
                 <svg class="poll-bar" aria-hidden="true">
                     <line x1="0" y1="10px" x2="{{ pct or 1 }}%" y2="10px"></line>
