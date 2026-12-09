@@ -190,3 +190,12 @@ async def test_fetch_link_info(respx_mock) -> None:
 
     links = await opengraph.fetch_link_info(urls, discover_webmentions=False)
     assert links["https://a.example/p"].webmention_endpoint is None
+
+
+def test_is_source_containing_target_compares_hrefs() -> None:
+    from app.webmentions import is_source_containing_target
+
+    target = "https://example.com/o/1"
+    html = '<a href="http://10.0.0.1/">x</a><a>y</a><a href="%s">z</a>' % target
+    assert is_source_containing_target(html, target)
+    assert not is_source_containing_target(html, target + "2")

@@ -14,6 +14,7 @@ from typing import AsyncGenerator
 from typing import MutableMapping
 from typing import Type
 from typing import TypeVar
+from urllib.parse import quote
 
 import fastapi
 import httpx
@@ -106,6 +107,7 @@ from app.utils.facepile import merge_faces
 from app.utils.highlight import HIGHLIGHT_CSS_HASH
 from app.utils.url import InvalidURLError
 from app.utils.url import check_url_async
+from app.utils.url import is_local_url
 from app.webfinger import get_remote_follow_template
 
 # Sized in bytes (32 MiB per process; only images <1MB are cached), LRU so a
@@ -1543,9 +1545,24 @@ async def post_remote_follow(
     return await redirect(
         request,
         db_session,
-        remote_follow_template.format(uri=ID),
+        _remote_interaction_url(remote_follow_template, ID),
         template="redirect_to_remote_instance.html",
     )
+
+
+def _remote_interaction_url(template: str, uri: str) -> str:
+    """Fill a remote server's WebFinger `subscribe` template.
+
+    The template is attacker-controlled: str.format would honour format specs
+    such as `{uri:>999999999}` (a huge allocation), so substitute literally.
+    """
+    if (
+        len(template) > 2048
+        or "{uri}" not in template
+        or not template.startswith(("https://", "http://"))
+    ):
+        raise HTTPException(status_code=404)
+    return template.replace("{uri}", quote(uri, safe=""))
 
 
 @app.get("/remote_interaction")
@@ -1580,6 +1597,8 @@ async def post_remote_interaction(
     if not profile.startswith("@"):
         profile = f"@{profile}"
 
+    if not is_local_url(ap_id):
+        raise HTTPException(status_code=404)
     remote_follow_template = await get_remote_follow_template(profile)
     if not remote_follow_template:
         # TODO(ts): error message to user
@@ -1588,7 +1607,7 @@ async def post_remote_interaction(
     return await redirect(
         request,
         db_session,
-        remote_follow_template.format(uri=ID),
+        _remote_interaction_url(remote_follow_template, ap_id),
         template="redirect_to_remote_instance.html",
     )
 

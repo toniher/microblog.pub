@@ -271,6 +271,11 @@ async def fetch(
         raise NotAnObjectError(url, resp)
 
 
+# Pages followed per collection. Empty pages with a `next` link would otherwise
+# loop forever, since the item `limit` is never reached.
+_MAX_COLLECTION_PAGES = 10
+
+
 async def parse_collection(  # noqa: C901
     url: str | None = None,
     payload: RawObject | None = None,
@@ -319,6 +324,7 @@ async def parse_collection(  # noqa: C901
                     )
         return out
 
+    seen_pages = {url}
     while payload:
         if ap_type in ["CollectionPage", "OrderedCollectionPage"]:
             if "orderedItems" in payload:
@@ -328,6 +334,10 @@ async def parse_collection(  # noqa: C901
             n = payload.get("next")
             if n is None or (limit > 0 and len(out) >= limit):
                 break
+            if n in seen_pages or len(seen_pages) >= _MAX_COLLECTION_PAGES:
+                logger.warning(f"Stopped paging {url}: page limit or loop")
+                break
+            seen_pages.add(n)
             payload = await fetch(n)
         else:
             raise ValueError("unexpected activity type {}".format(payload["type"]))

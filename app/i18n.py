@@ -57,7 +57,12 @@ def get_translations(locale: str) -> babel.support.NullTranslations:
     return translations
 
 
-_ACCEPT_LANGUAGE_RE = re.compile(r"^\s*([a-zA-Z-]+)\s*(?:;\s*q\s*=\s*([0-9.]+))?\s*$")
+# Parts are stripped first and every repeat is bounded, so no two `\s*` can
+# compete for the same whitespace (that made the old pattern quadratic).
+_ACCEPT_LANGUAGE_RE = re.compile(
+    r"([a-zA-Z-]{1,35})(?:[ \t]*;[ \t]*q[ \t]*=[ \t]*([0-9.]{1,5}))?"
+)
+_MAX_ACCEPT_LANGUAGE = 512
 
 
 def _normalize_tag(tag: str) -> str:
@@ -69,8 +74,8 @@ def _normalize_tag(tag: str) -> str:
 
 def _parse_accept_language(header: str) -> list[str]:
     parsed = []
-    for part in header.split(","):
-        match = _ACCEPT_LANGUAGE_RE.match(part)
+    for part in header[:_MAX_ACCEPT_LANGUAGE].split(","):
+        match = _ACCEPT_LANGUAGE_RE.fullmatch(part.strip())
         if not match:
             continue
         tag, q = match.groups()
