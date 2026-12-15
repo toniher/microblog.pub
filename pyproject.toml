@@ -37,7 +37,7 @@ beautifulsoup4 = "^4.12"
 html5lib = "^1.1"
 mf2py = "^2.0"
 Pygments = "^2.12.0"
-loguru = "^0.7.2"
+loguru = ">=0.7.2,<0.9.0"
 # Pillow 14 removes Image.getdata(), which blurhash-python 1.2.2 (last release
 # 2024-01) still calls from blurhash.encode() in app/uploads.py.
 Pillow = "^13.0"
