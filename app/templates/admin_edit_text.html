@@ -82,26 +82,30 @@
     <fieldset class="form-field">
         <legend>{{ _("Current attachments") }}</legend>
         <span class="muted">{{ _("Uncheck an attachment to remove it when you submit.") }}</span>
-        <div class="edit-attachments">
         {% for item in existing_attachments %}
         {% set attachment = item.attachment %}
-        <div class="edit-attachment-item">
+        <div class="attachment-row">
+            <div class="attachment-row-media">
             {% if attachment | has_media_type("image") %}
-            <img src="{{ attachment.resized_url or attachment.proxied_url }}" alt="{{ attachment.name or _('Image') }}" loading="lazy" class="attachment" style="max-width:150px;max-height:150px;">
+            <img src="{{ attachment.resized_url or attachment.proxied_url }}" alt="{{ attachment.name or _('Image') }}" loading="lazy">
             {% elif attachment | has_media_type("video") %}
-            <video src="{{ attachment.proxied_url }}" controls preload="metadata" class="attachment" style="max-width:150px;max-height:150px;"></video>
+            <video src="{{ attachment.proxied_url }}" controls preload="metadata"></video>
             {% elif attachment | has_media_type("audio") %}
             <audio src="{{ attachment.proxied_url }}" controls preload="metadata"></audio>
             {% else %}
-            <a href="{{ attachment.proxied_url }}" class="attachment">{{ attachment.name or attachment.proxied_url }}</a>
+            <a href="{{ attachment.proxied_url }}">{{ attachment.name or attachment.proxied_url }}</a>
             {% endif %}
-            <label class="form-field-inline">
-                <input type="checkbox" name="keep_attachment_ids" value="{{ item.id }}" checked>
-                {{ _("Keep") }}
-            </label>
+            </div>
+            <div class="attachment-row-fields">
+                <label for="attachment_alt_{{ item.id }}">{{ _("Alt text for %(filename)s", filename=item.filename) }}</label>
+                <textarea id="attachment_alt_{{ item.id }}" name="attachment_alt_{{ item.id }}" rows="2">{{ item.alt or "" }}</textarea>
+                <label>
+                    <input type="checkbox" name="keep_attachment_ids" value="{{ item.id }}" {% if item.keep %}checked{% endif %}>
+                    {{ _("Keep") }}
+                </label>
+            </div>
         </div>
         {% endfor %}
-        </div>
     </fieldset>
     {% endif %}
 
@@ -113,7 +117,7 @@
                data-msg-unsupported="{{ _("%(filename)s: this browser could not play this file (unsupported codec/container) — it may be rejected on upload. Re-encoding as H.264/AAC in an MP4 is the safest bet.", filename="__FILENAME__") }}"
                data-msg-nopreview="{{ _("%(filename)s: couldn't generate a local preview in this browser (this check isn't authoritative — it may still upload and play fine; the server has the final say).", filename="__FILENAME__") }}">
     </p>
-    <div id="alts" data-alt-placeholder="{{ _("Alt text for %(filename)s", filename="__FILENAME__") }}"></div>
+    <div id="alts" class="form-field" data-alt-label="{{ _("Alt text for %(filename)s", filename="__FILENAME__") }}"></div>
 
     <p>
         <input type="submit" value="{{ _("Submit") }}">

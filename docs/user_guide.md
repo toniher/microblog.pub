@@ -927,7 +927,9 @@ Fields:
    it becomes the post text and the attachments are marked sensitive, as Mastodon does.
  - **More options**: a [URL alias](#url-aliases), the language (see below), and a
    checkbox to mark attachments as sensitive.
- - **Attachments**: pictures, video and audio, with an alt text field per file.
+ - **Attachments**: pictures, video and audio, with an alt text field next to each file's
+   name (and a thumbnail, for pictures). You can change the alt text later by
+   [editing the post](#editing-a-post).
    microblog.pub removes EXIF metadata (like GPS location) from pictures before storing them.
 
 You can set a **language** for the note (a [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag)
@@ -962,7 +964,8 @@ The `edit` button on your own post opens a form where you can change:
  - the text, content warning and sensitive flag;
  - the language and URL alias;
  - the title (articles only);
- - attachments: untick **Keep** to remove one, or add new files with alt text.
+ - attachments: change the alt text of an existing one, untick **Keep** to remove it, or
+   add new files with alt text.
 
 You can't change the visibility, the post type or a poll's options. Saving federates an
 `Update` to the servers that received the post (changing only the alias stays local).

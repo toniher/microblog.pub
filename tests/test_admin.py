@@ -1374,6 +1374,158 @@ def test_admin_edit_text__can_add_and_remove_attachments(
     assert outbox_object.ap_object["attachment"] == []
 
 
+def _png(color: tuple[int, int, int]) -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (10, 8), color=color).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _edit_note(client: TestClient, public_id: str, **kwargs: Any) -> httpx.Response:
+    return client.post(
+        f"/admin/actions/edit_text/{public_id}",
+        data={
+            "content": "hello world",
+            "csrf_token": generate_csrf_token(),
+            **kwargs.pop("data", {}),
+        },
+        cookies=generate_admin_session_cookies(),
+        follow_redirects=False,
+        **kwargs,
+    )
+
+
+def _create_note_with_attachment(
+    db: Session, client: TestClient, alt: str
+) -> tuple[activitypub.models.OutboxObject, int]:
+    """A note with a single `first.png`, and that attachment's row id."""
+    public_id = _create_note_via_admin(client, content="hello world")
+    response = _edit_note(
+        client,
+        public_id,
+        data={"alt_0": alt},
+        files=[("files", ("first.png", _png((1, 2, 3)), "image/png"))],
+    )
+    assert response.status_code == 302
+    outbox_object = db.query(activitypub.models.OutboxObject).one()
+    return outbox_object, outbox_object.outbox_object_attachments[0].id
+
+
+def test_admin_edit_text__updates_alt_text(
+    db: Session, client: TestClient, respx_mock: respx.MockRouter
+) -> None:
+    ra = setup_remote_actor(respx_mock)
+    setup_remote_actor_as_follower(ra)
+    outbox_object, row_id = _create_note_with_attachment(db, client, "old alt")
+    revisions_count = len(outbox_object.revisions or [])
+    outgoing_count = db.query(activitypub.models.OutgoingActivity).count()
+
+    response = _edit_note(
+        client,
+        outbox_object.public_id,
+        data={
+            "keep_attachment_ids": [str(row_id)],
+            f"attachment_alt_{row_id}": " new alt ",
+        },
+    )
+    assert response.status_code == 302
+
+    db.expire_all()
+    (row,) = outbox_object.outbox_object_attachments
+    assert (row.alt, row.filename) == ("new alt", "first.png")
+    assert outbox_object.ap_object["attachment"][0]["name"] == "new alt"
+    assert outbox_object.revisions
+    assert len(outbox_object.revisions) == revisions_count + 1
+    assert db.query(activitypub.models.OutgoingActivity).count() == outgoing_count + 1
+
+
+def test_admin_edit_text__clears_alt_text(db: Session, client: TestClient) -> None:
+    outbox_object, row_id = _create_note_with_attachment(db, client, "old alt")
+
+    _edit_note(
+        client,
+        outbox_object.public_id,
+        data={"keep_attachment_ids": [str(row_id)], f"attachment_alt_{row_id}": ""},
+    )
+
+    db.expire_all()
+    (row,) = outbox_object.outbox_object_attachments
+    assert row.alt is None
+
+    # The form shows an empty field, not the filename federated as a fallback.
+    response = client.get(
+        f"/admin/edit_text/{outbox_object.public_id}",
+        cookies=generate_admin_session_cookies(),
+    )
+    assert "Alt text for first.png</label>" in response.text
+    assert f'name="attachment_alt_{row.id}" rows="2"></textarea>' in response.text
+
+
+@pytest.mark.parametrize("submit_alt", [True, False])
+def test_admin_edit_text__unchanged_alt_text_is_not_an_edit(
+    db: Session, client: TestClient, submit_alt: bool
+) -> None:
+    outbox_object, row_id = _create_note_with_attachment(db, client, "old alt")
+    revisions_count = len(outbox_object.revisions or [])
+
+    data: dict[str, Any] = {"keep_attachment_ids": [str(row_id)]}
+    if submit_alt:
+        data[f"attachment_alt_{row_id}"] = "old alt"
+    _edit_note(client, outbox_object.public_id, data=data)
+
+    db.expire_all()
+    (row,) = outbox_object.outbox_object_attachments
+    assert (row.id, row.alt) == (row_id, "old alt")
+    assert len(outbox_object.revisions or []) == revisions_count
+
+
+def test_admin_edit_text__alt_text_of_kept_and_new_attachments(
+    db: Session, client: TestClient
+) -> None:
+    outbox_object, row_id = _create_note_with_attachment(db, client, "old alt")
+
+    _edit_note(
+        client,
+        outbox_object.public_id,
+        data={
+            "keep_attachment_ids": [str(row_id)],
+            f"attachment_alt_{row_id}": "first alt",
+            "alt_0": "second alt",
+        },
+        files=[("files", ("second.png", _png((4, 5, 6)), "image/png"))],
+    )
+
+    db.expire_all()
+    assert [
+        (row.filename, row.alt) for row in outbox_object.outbox_object_attachments
+    ] == [("first.png", "first alt"), ("second.png", "second alt")]
+
+
+def test_admin_edit_text__rejected_edit_keeps_submitted_attachment_fields(
+    db: Session, client: TestClient
+) -> None:
+    outbox_object, row_id = _create_note_with_attachment(db, client, "old alt")
+    keep = f'name="keep_attachment_ids" value="{row_id}"'
+
+    response = client.get(
+        f"/admin/edit_text/{outbox_object.public_id}",
+        cookies=generate_admin_session_cookies(),
+    )
+    assert ">old alt</textarea>" in response.text
+    assert f"{keep} checked>" in response.text
+
+    response = _edit_note(
+        client,
+        outbox_object.public_id,
+        data={"language": "not a language", f"attachment_alt_{row_id}": "new alt"},
+    )
+    assert response.status_code == 422
+    assert ">new alt</textarea>" in response.text
+    assert keep in response.text
+    assert f"{keep} checked>" not in response.text
+
+
 def test_admin_actions_new__invalid_language_rerenders_form_with_content(
     client: TestClient,
 ) -> None:
