@@ -42,6 +42,9 @@ jobs:
                   template: "@/contrib/sarif.tpl"
                   output: "trivy-results.sarif"
                   severity: "CRITICAL,HIGH"
+                  # Debian packages without a fixed version can't be acted on
+                  # here; they show up again as soon as Debian ships a fix.
+                  ignore-unfixed: true
 
             - name: Upload results to GitHub Security tab
               uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -68,10 +71,13 @@ jobs:
                   python-version: "3.14"
 
             - name: Run Bandit
-              # Findings go to the Security tab; they don't fail the job
+              # Findings go to the Security tab; they don't fail the job.
+              # Skipped: B101 (asserts only narrow types), B404 (the subprocess
+              # calls themselves are still checked) and B413 (mistakes
+              # pycryptodome for the abandoned pyCrypto, same `Crypto` package).
               run: |
                   pip install "bandit[sarif]==1.9.4"
-                  bandit -r app activitypub -x activitypub/tests -f sarif -o bandit-results.sarif || true
+                  bandit -r app activitypub -x activitypub/tests --skip B101,B404,B413 -f sarif -o bandit-results.sarif || true
 
             - name: Upload results to GitHub Security tab
               uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
@@ -101,6 +107,11 @@ jobs:
                   poetry export --without-hashes -o requirements-audit.txt
 
             - name: Audit locked dependencies
+              # Ignored, no fixed release yet and the affected code is not used:
+              # GHSA-g75f-g53v-794x: bleach.linkify(parse_email=True)
+              # CVE-2026-137940: Pillow ImageMath division/modulo
               run: |
                   pip install pip-audit
-                  pip-audit --strict --no-deps --disable-pip -r requirements-audit.txt
+                  pip-audit --strict --no-deps --disable-pip -r requirements-audit.txt \
+                      --ignore-vuln GHSA-g75f-g53v-794x \
+                      --ignore-vuln CVE-2026-137940

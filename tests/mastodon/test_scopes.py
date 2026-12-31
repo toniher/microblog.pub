@@ -151,3 +151,27 @@ async def test_token_owner_access_follows_scopes(
     if not allowed:
         post = client.post("/outbox", headers=headers, json={"type": "Create"})
         assert post.status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_post_outbox__rejects_other_actor(
+    client: TestClient,
+    async_db_session: AsyncSession,
+) -> None:
+    async_db_session.add(
+        models.IndieAuthAccessToken(
+            access_token="create-token",
+            refresh_token=None,
+            expires_in=3600,
+            scope="create",
+        )
+    )
+    await async_db_session.commit()
+
+    resp = client.post(
+        "/outbox",
+        headers={"Authorization": "Bearer create-token"},
+        json={"type": "Create", "actor": "https://example.com/other", "object": {}},
+    )
+    assert resp.status_code == 403
+    assert "Actor mismatch" in resp.text

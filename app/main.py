@@ -799,7 +799,8 @@ async def post_outbox(
     logger.info(f"{payload=}")
 
     if payload.get("type") == "Create":
-        assert payload["actor"] == ID
+        if payload.get("actor") != ID:
+            raise HTTPException(status_code=403, detail="Actor mismatch")
         obj = payload["object"]
 
         to_and_cc = obj.get("to", []) + obj.get("cc", [])

@@ -280,7 +280,7 @@ docker compose up -d
 
 ## Python developer edition
 
-Assuming you have a working **Python 3.11+** environment (Python **3.12** is
+Assuming you have a working **Python 3.11.5+** environment (Python **3.12** is
 recommended: the project is developed against it, and the Docker image ships it;
 CI tests 3.11 to 3.14).
 

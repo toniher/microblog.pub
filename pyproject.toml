@@ -14,7 +14,9 @@ repository = "https://github.com/toniher/microblog.pub"
 package-mode = false
 
 [tool.poetry.dependencies]
-python = "^3.11"
+# 3.11.5 is the floor of soupsieve 4, the first release without its known ReDoS
+# advisories; a lower floor makes Poetry lock a second, vulnerable copy.
+python = "^3.11.5"
 Jinja2 = "^3.1.4"
 fastapi = ">=0.115,<1.0"
 # Explicit floor for HTTP Range support (video seeking) and its later
@@ -35,6 +37,7 @@ tomli-w = "^1.0.0"
 python-dateutil = "^2.8.2"
 beautifulsoup4 = "^4.12"
 html5lib = "^1.1"
+defusedxml = "^0.7.1"
 mf2py = "^2.0"
 Pygments = "^2.12.0"
 loguru = "^0.7.2"
@@ -67,6 +70,7 @@ isort = "^9.0"
 pytest = "^9.0"
 respx = "^0.22"
 types-bleach = "^6.1.0"
+types-defusedxml = "^0.7.0"
 types-Markdown = "^3.7"
 factory-boy = "^3.3"
 pytest-asyncio = "^1.0"

@@ -34,6 +34,10 @@ RUN apt-get update \
 RUN groupadd --gid 1000 microblogpub \
   && useradd --uid 1000 --gid microblogpub --shell /bin/bash microblogpub
 COPY --from=builder-base $PYSETUP_PATH $PYSETUP_PATH
+# Nothing installs packages at runtime, so drop pip from the venv and the base
+# image: its vendored libraries only add CVEs.
+RUN python -m pip uninstall -y pip \
+  && /usr/local/bin/python -m pip uninstall -y --root-user-action=ignore pip
 COPY --chown=1000:1000 . /app/
 # Ship bytecode: PYTHONDONTWRITEBYTECODE means nothing is ever cached at
 # runtime, so without this every process recompiles each module on start.

@@ -85,7 +85,7 @@ templates, Alembic migrations, background workers for federation traffic.
 
 ### Conventions
 
-- Python `^3.11`; CI tests 3.11–3.14, Docker uses 3.14 — keep the local `.venv` on 3.14. Poetry for deps, **in-project `.venv/`**
+- Python `^3.11.5`; CI tests 3.11–3.14, Docker uses 3.14 — keep the local `.venv` on 3.14. Poetry for deps, **in-project `.venv/`**
   (`poetry.toml`), `package-mode = false`.
 - Lint stack = `black` (26.x), `isort --sl`, `flake8` (max line 120, ignore E203),
   `mypy` (with the `pydantic.mypy` plugin; SQLAlchemy types come from `Mapped[]` annotations).

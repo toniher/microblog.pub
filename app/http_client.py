@@ -162,7 +162,7 @@ async def aclose_all() -> None:
             # nothing left to release anyway, so don't let it abort shutdown.
             try:
                 await client.aclose()
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001  # nosec B110
                 pass
         registry.clear()
 

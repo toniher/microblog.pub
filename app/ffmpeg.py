@@ -149,7 +149,7 @@ def probe(path: Path) -> MediaInfo | None:
         return None
 
     try:
-        proc = subprocess.run(
+        proc = subprocess.run(  # nosec B603
             [
                 FFPROBE,
                 "-v",
@@ -206,7 +206,7 @@ def probe(path: Path) -> MediaInfo | None:
 def _run_ffmpeg_poster(src: Path, dest: Path, seek_to: float) -> bool:
     assert FFMPEG is not None
     try:
-        subprocess.run(
+        subprocess.run(  # nosec B603
             [
                 FFMPEG,
                 "-nostdin",

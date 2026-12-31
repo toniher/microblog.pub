@@ -95,7 +95,7 @@ async def oauth_registration_endpoint(
             **register_client_request.model_dump(),
             "client_id_issued_at": int(client.created_at.timestamp()),  # type: ignore
             "grant_types": ["authorization_code", "refresh_token"],
-            "client_secret_expires_at": 0,
+            "client_secret_expires_at": 0,  # nosec B105
             "client_id": client.client_id,
             "client_secret": client.client_secret,
         },
@@ -543,7 +543,7 @@ async def indieauth_token_endpoint(
         content={
             "access_token": access_token.access_token,
             "refresh_token": access_token.refresh_token,
-            "token_type": "Bearer",
+            "token_type": "Bearer",  # nosec B105
             "scope": access_token.scope,
             "me": config.ID + "/",
             "expires_in": access_token.expires_in,
