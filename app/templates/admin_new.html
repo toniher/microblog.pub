@@ -155,7 +155,7 @@
                data-msg-unsupported="{{ _("%(filename)s: this browser could not play this file (unsupported codec/container) — it may be rejected on upload. Re-encoding as H.264/AAC in an MP4 is the safest bet.", filename="__FILENAME__") }}"
                data-msg-nopreview="{{ _("%(filename)s: couldn't generate a local preview in this browser (this check isn't authoritative — it may still upload and play fine; the server has the final say).", filename="__FILENAME__") }}">
     </p>
-    <div id="alts" data-alt-placeholder="{{ _("Alt text for %(filename)s", filename="__FILENAME__") }}"></div>
+    <div id="alts" class="form-field" data-alt-label="{{ _("Alt text for %(filename)s", filename="__FILENAME__") }}"></div>
     <p>
         <input type="submit" value="{{ _("Publish") }}">
     </p>

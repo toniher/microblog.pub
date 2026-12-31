@@ -167,31 +167,74 @@
         });
     }
 
-    // Add new input text dynamically to allow setting an alt text on attachments
+    // One row per selected file: thumbnail, filename label and alt text field.
     var files = document.getElementById("files");
     var alts = document.getElementById("alts");
-    if (files != null && alts != null) {
-        var altPlaceholder = alts.getAttribute("data-alt-placeholder") || "Alt text for __FILENAME__";
-        files.addEventListener("change", function(e) {
-            // Reset the div content
-            alts.innerHTML = "";
 
-            // Add an input for each files, keyed by index (not filename, which
-            // can collide across multiple selected files)
-            for (var i = 0; i < e.target.files.length; i++) {
-                var p = document.createElement("p");
-                var altInput = document.createElement("input");
-                altInput.setAttribute("type", "text");
-                altInput.setAttribute("name", "alt_" + i);
-                altInput.setAttribute(
-                    "placeholder",
-                    altPlaceholder.replace("__FILENAME__", e.target.files[i].name)
-                );
-                altInput.setAttribute("style", "width:95%;")
-                p.appendChild(altInput);
-                alts.appendChild(p);
-            }
-        });
+    // Drawn on a canvas rather than an <img>: the default CSP blocks the
+    // blob:/data: URL an <img> would need.
+    async function drawThumbnail (file, media) {
+        try {
+            const bitmap = await createImageBitmap(file, { resizeWidth: 300 });
+            const canvas = document.createElement("canvas");
+            canvas.width = bitmap.width;
+            canvas.height = bitmap.height;
+            canvas.setAttribute("aria-hidden", "true");
+            canvas.getContext("2d").drawImage(bitmap, 0, 0);
+            bitmap.close();
+            media.appendChild(canvas);
+        } catch (e) {
+            // Not decodable here (e.g. SVG, HEIC): the filename has to do.
+        }
+    }
+
+    if (files != null && alts != null) {
+        var altLabel = alts.getAttribute("data-alt-label") || "Alt text for __FILENAME__";
+        // What each rendered field belongs to, so that changing the selection
+        // keeps the text already typed for files that are still in it.
+        var altFields = [];
+
+        var renderAlts = function () {
+            var typed = new Map(altFields.map(function (f) {
+                return [f.key, f.input.value];
+            }));
+            altFields = [];
+            alts.textContent = "";
+
+            // Fields are keyed by index, not filename, which can collide
+            // across multiple selected files.
+            Array.from(files.files).forEach(function (file, i) {
+                var key = [file.name, file.size, file.lastModified].join("/");
+                var row = document.createElement("div");
+                row.className = "attachment-row";
+                var media = document.createElement("div");
+                media.className = "attachment-row-media";
+                var fields = document.createElement("div");
+                fields.className = "attachment-row-fields";
+
+                var label = document.createElement("label");
+                label.htmlFor = "alt_" + i;
+                // A function, so a "$&" in a filename isn't a replace pattern.
+                label.textContent = altLabel.replace("__FILENAME__", function () {
+                    return file.name;
+                });
+                var input = document.createElement("textarea");
+                input.id = input.name = "alt_" + i;
+                input.rows = 2;
+                input.value = typed.get(key) || "";
+
+                fields.append(label, input);
+                row.append(media, fields);
+                alts.appendChild(row);
+                altFields.push({ key: key, input: input });
+                if (file.type.startsWith("image/")) {
+                    drawThumbnail(file, media);
+                }
+            });
+        };
+        files.addEventListener("change", renderAlts);
+        // The browser may restore a previous selection without a change event.
+        renderAlts();
     }
     // Focus at the end of the textarea
     ta.setSelectionRange(ta.value.length, ta.value.length);
@@ -208,16 +251,6 @@
         const items = event.clipboardData.items;
         const dataTransfer = new DataTransfer();
 
-        let previews = document.getElementById("files-preview");
-        if (previews == null) {
-            previews = document.createElement("div");
-            previews.id = "files-preview";
-            previews.style.display = "flex";
-            previews.style.flexWrap = "wrap";
-            previews.style.gap = "5px";
-            fileInput.parentNode.appendChild(previews);
-        }
-
         for (const existingFile of fileInput.files) {
             dataTransfer.items.add(existingFile);
         }
@@ -230,23 +263,13 @@
                 added = true;
 
                 dataTransfer.items.add(file);
-
-                const preview = document.createElement('img');
-                preview.style.maxWidth = '200px';
-                preview.style.maxHeight = '200px';
-                preview.style.objectFit = 'contain';
-                preview.style.margin = "2px";
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    preview.src = e.target.result;
-                    previews.appendChild(preview);
-                };
-                reader.readAsDataURL(file);
             }
         }
 
         if (added) {
             fileInput.files = dataTransfer.files;
+            // Assigning `files` doesn't fire it, and the alt text rows need it.
+            fileInput.dispatchEvent(new Event("change", { bubbles: true }));
         }
     });
 

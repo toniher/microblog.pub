@@ -280,6 +280,35 @@ body.htmx-request::after {
   color: $muted-color;
 }
 
+// One attachment in the compose/edit forms: its preview next to its fields.
+.attachment-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: $space-md;
+  align-items: start;
+  margin: $space-md 0;
+}
+
+.attachment-row-media {
+  // Without a preview (audio/video not uploaded yet) the fields use the full row.
+  &:empty {
+    display: none;
+  }
+  &:empty + .attachment-row-fields {
+    grid-column: 1 / -1;
+  }
+
+  img, video, audio, canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 150px;
+  }
+}
+
+.attachment-row-fields label {
+  overflow-wrap: anywhere;
+}
+
 .more-options summary {
   cursor: pointer;
   color: $muted-color;
@@ -1095,6 +1124,10 @@ audio.u-audio {
     }
     .indieauth-box {
         flex-direction: column;
+    }
+    .attachment-row {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: $space-xs;
     }
     .actor-box {
         column-gap: $space-md;

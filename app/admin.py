@@ -1595,6 +1595,13 @@ class _UploadRejected(Exception):
     """Carries the message the compose/edit form should re-render with."""
 
 
+def _submitted_alt(form: Any, field: str, default: str | None = None) -> str | None:
+    """Alt text typed in `field`: None when blank, `default` when not submitted."""
+    if field not in form:
+        return default or None
+    return str(form[field]).strip() or None
+
+
 async def _process_uploads(
     db_session: AsyncSession,
     files: list[UploadFile],
@@ -1630,9 +1637,9 @@ async def _process_uploads(
             )
         if upload is None:
             raise _UploadRejected(gettext_default("Error: Unable to process upload"))
-        alt = raw_form_data.get(f"alt_{alt_index}")
+        alt = _submitted_alt(raw_form_data, f"alt_{alt_index}")
         alt_index += 1
-        uploads.append((upload, f.filename, str(alt) if alt is not None else None))
+        uploads.append((upload, f.filename, alt))
     return uploads
 
 
@@ -1849,18 +1856,37 @@ async def _get_editable_outbox_object(
     return maybe_object
 
 
+def _kept_attachment_ids(form: Any) -> set[int]:
+    return {
+        int(v)
+        for v in (str(v) for v in form.getlist("keep_attachment_ids"))
+        if v.strip().isdigit()
+    }
+
+
 def _existing_attachment_choices(
     outbox_object: activitypub.models.OutboxObject,
+    form: Any = None,
 ) -> list[dict[str, Any]]:
     """Pair each attachment DB row with its display-ready `Attachment`, so the
-    edit form can offer a per-attachment keep/remove checkbox keyed by row id.
+    edit form can offer a per-attachment alt text field and keep/remove
+    checkbox keyed by row id. A rejected submission passes its `form` so the
+    re-rendered page shows what was typed rather than what is stored.
 
     `OutboxObject.attachments` builds one `Attachment` per
     `outbox_object_attachments` row, in the same order and with no filtering,
     so zipping the two lists is safe.
     """
+    kept_ids = None if form is None else _kept_attachment_ids(form)
     return [
-        {"id": row.id, "attachment": attachment}
+        {
+            "id": row.id,
+            "attachment": attachment,
+            "filename": row.filename,
+            # Not `attachment.name`, which falls back to the filename.
+            "alt": _submitted_alt(form or {}, f"attachment_alt_{row.id}", row.alt),
+            "keep": kept_ids is None or row.id in kept_ids,
+        }
         for row, attachment in zip(
             outbox_object.outbox_object_attachments, outbox_object.attachments
         )
@@ -1909,6 +1935,11 @@ async def admin_actions_edit_text(
 ) -> templates.TemplateResponse | RedirectResponse:
     maybe_object = await _get_editable_outbox_object(db_session, public_id)
 
+    # The per-attachment fields (`keep_attachment_ids`, `attachment_alt_<id>`)
+    # are dynamic, so they're read from the raw form rather than declared as
+    # typed params.
+    raw_form_data = await request.form()
+
     # Uploads created by this request (as opposed to attachments kept from
     # before) -- rolled back below if the request ends up rejected.
     created_uploads: list[activitypub.models.Upload] = []
@@ -1929,7 +1960,9 @@ async def admin_actions_edit_text(
                 "content_warning": content_warning,
                 "is_sensitive": is_sensitive,
                 "language": language,
-                "existing_attachments": _existing_attachment_choices(current_object),
+                "existing_attachments": _existing_attachment_choices(
+                    current_object, raw_form_data
+                ),
                 "outbox_object": current_object,
                 "emojis": _EMOJI_PICKER_EMOJIS,
                 "custom_emojis": _EMOJI_PICKER_CUSTOM_EMOJIS,
@@ -1956,18 +1989,21 @@ async def admin_actions_edit_text(
     # A CW always implies sensitive, mirroring the compose form's rule.
     is_sensitive = True if content_warning else is_sensitive
 
-    # `keep_attachment_ids` comes from a checkbox per existing attachment
-    # (checked by default), read from the raw form rather than declared as a
-    # typed param since it's a dynamic, possibly-empty list of ids.
-    raw_form_data = await request.form()
-    keep_attachment_ids = {
-        int(v)
-        for v in (str(v) for v in raw_form_data.getlist("keep_attachment_ids"))
-        if v.strip().isdigit()
-    }
+    keep_attachment_ids = _kept_attachment_ids(raw_form_data)
     existing_rows = maybe_object.outbox_object_attachments
-    kept_rows = [row for row in existing_rows if row.id in keep_attachment_ids]
-    attachments_removed = len(kept_rows) != len(existing_rows)
+    kept_uploads = [
+        (
+            row.upload,
+            row.filename,
+            _submitted_alt(raw_form_data, f"attachment_alt_{row.id}", row.alt),
+        )
+        for row in existing_rows
+        if row.id in keep_attachment_ids
+    ]
+    # `or None`: rows saved before blank alts were normalized may hold "".
+    existing_attachments_changed = [alt for _, _, alt in kept_uploads] != [
+        row.alt or None for row in existing_rows
+    ]
 
     # XXX: for some reason, no files results in an empty single file
     new_uploads: list[tuple[activitypub.models.Upload, str, str | None]] = []
@@ -1979,8 +2015,8 @@ async def admin_actions_edit_text(
         except _UploadRejected as exc:
             return await _rerender(str(exc))
 
-    uploads_changed = attachments_removed or bool(new_uploads)
-    uploads = [(row.upload, row.filename, row.alt) for row in kept_rows] + new_uploads
+    uploads_changed = existing_attachments_changed or bool(new_uploads)
+    uploads = kept_uploads + new_uploads
 
     alias_changed = new_alias != maybe_object.alias
     language_changed = language != boxes.get_object_language(maybe_object.ap_object)
