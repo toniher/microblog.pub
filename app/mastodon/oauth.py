@@ -162,7 +162,7 @@ async def oauth_token(
     return JSONResponse(
         content={
             "access_token": access_token.access_token,
-            "token_type": "Bearer",
+            "token_type": "Bearer",  # nosec B105
             "scope": access_token.scope,
             "created_at": int(
                 access_token.created_at.replace(tzinfo=timezone.utc).timestamp()

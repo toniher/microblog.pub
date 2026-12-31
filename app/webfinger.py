@@ -1,8 +1,9 @@
-import xml.etree.ElementTree as ET
 from typing import Any
 from urllib.parse import urlparse
 
+import defusedxml.ElementTree as ET
 import httpx
+from defusedxml import DefusedXmlException
 from loguru import logger
 
 from app import config
@@ -51,7 +52,11 @@ async def get_webfinger_via_host_meta(host: str) -> str | None:
         return None
 
     if resp:
-        tree = ET.fromstring(resp.text)
+        try:
+            tree = ET.fromstring(resp.text)
+        except (ET.ParseError, DefusedXmlException):
+            logger.warning(f"invalid host-meta document from {host}")
+            return None
         maybe_link = tree.find(
             "./{http://docs.oasis-open.org/ns/xri/xrd-1.0}Link[@rel='lrdd']"
         )

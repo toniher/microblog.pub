@@ -682,14 +682,14 @@ def fts5_ddl_statements(table_name: str) -> tuple[list[str], list[str]]:
         f"CREATE VIRTUAL TABLE IF NOT EXISTS {fts} USING fts5("
         f"search_text, content='{table_name}', content_rowid='id', "
         f"tokenize='trigram')",
-        f"CREATE TRIGGER IF NOT EXISTS {fts}_ai AFTER INSERT ON {table_name} BEGIN "
+        f"CREATE TRIGGER IF NOT EXISTS {fts}_ai AFTER INSERT ON {table_name} BEGIN "  # nosec B608
         f"INSERT INTO {fts}(rowid, search_text) VALUES (new.id, new.search_text); "
         f"END",
-        f"CREATE TRIGGER IF NOT EXISTS {fts}_ad AFTER DELETE ON {table_name} BEGIN "
+        f"CREATE TRIGGER IF NOT EXISTS {fts}_ad AFTER DELETE ON {table_name} BEGIN "  # nosec B608
         f"INSERT INTO {fts}({fts}, rowid, search_text) "
         f"VALUES('delete', old.id, old.search_text); "
         f"END",
-        f"CREATE TRIGGER IF NOT EXISTS {fts}_au AFTER UPDATE ON {table_name} BEGIN "
+        f"CREATE TRIGGER IF NOT EXISTS {fts}_au AFTER UPDATE ON {table_name} BEGIN "  # nosec B608
         f"INSERT INTO {fts}({fts}, rowid, search_text) "
         f"VALUES('delete', old.id, old.search_text); "
         f"INSERT INTO {fts}(rowid, search_text) VALUES (new.id, new.search_text); "
